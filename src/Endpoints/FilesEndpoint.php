@@ -22,63 +22,76 @@ final class FilesEndpoint extends BaseEndpoint
         $data = $this->client->get('files/' . $key . '/meta');
         return FileMetaResponse::build($data);
     }
+
+    /**
+     * @param string|array<string>|null $ids
+     */
     public function fetchFile(
         string $key,
-        ?string $ids = null,
-        ?string $depth = null,
+        string|array|null $ids = null,
+        int|string|null $depth = null,
         ?string $version = null,
         ?string $geometry = null,
         ?string $pluginData = null,
         bool $branchData = false,
     ): FilesResponse {
-        $params = [
-            'ids' => $ids,
+        $params = $this->filterParams([
+            'ids' => is_array($ids) ? implode(',', $ids) : $ids,
             'depth' => $depth,
             'version' => $version,
             'geometry' => $geometry,
             'plugin_data' => $pluginData,
             'branch_data' => $branchData,
-        ];
+        ]);
         $data   = $this->client->get('files/' . $key, $params);
         return FilesResponse::build($data);
     }
+
+    /**
+     * @param string|array<string> $ids
+     */
     public function fetchFileNodes(
         string $key,
-        string $ids,
-        ?string $depth = null,
+        string|array $ids,
+        int|string|null $depth = null,
         ?string $version = null,
         ?string $geometry = null,
         ?string $pluginData = null
     ): FileNodesResponse {
-        $params = [
-            'ids' => $ids,
+        $params = $this->filterParams([
+            'ids' => is_array($ids) ? implode(',', $ids) : $ids,
             'depth' => $depth,
             'version' => $version,
             'geometry' => $geometry,
-            'plugin_data' => $pluginData
-        ];
+            'plugin_data' => $pluginData,
+        ]);
         $data   = $this->client->get('files/' . $key . '/nodes', $params);
         return FileNodesResponse::build($data);
     }
+
+    /**
+     * @param string|array<string> $ids
+     */
     public function fetchImages(
         string $key,
-        string $ids,
+        string|array $ids,
         ?string $scale = null,
         ?string $format = null,
         ?string $version = null,
         bool $useAbsoluteBounds = false,
     ): FileImagesResponse {
-        $params = [
-            'ids' => $ids,
+        $params = $this->filterParams([
+            'ids' => is_array($ids) ? implode(',', $ids) : $ids,
             'scale' => $scale,
             'format' => $format,
             'use_absolute_bounds' => $useAbsoluteBounds,
-            'version' => $version
-        ];
+            'version' => $version,
+        ]);
         $data   = $this->client->get('images/' . $key, $params);
         $images = $data['images'] ?? null;
         return FileImagesResponse::build(is_array($images) ? $images : []);
     }
+
     public function fetchImageFills(string $key): FileImagesResponse
     {
         $data   = $this->client->get('files/' . $key . '/images');

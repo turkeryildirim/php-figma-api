@@ -17,5 +17,3 @@ parameters:
             identifier: property.readOnlyAssignNotInConstructor
         -
             identifier: missingType.iterableValue
-        -
-            identifier: match.unhandled

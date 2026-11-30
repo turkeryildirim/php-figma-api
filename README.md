@@ -1,16 +1,12 @@
 # PHP Library for Figma Rest API
 
-A PHP library for Figma's rest API but does not cover all endpoints and properties "fully".
+A PHP library for Figma's REST API covering core design file, component, style, project, user, version history, comment, and reaction endpoints.
 
 ## Description
 
-This library was developed for the Figma REST API, but it doesn't support all API endpoints and properties. This is
-because some endpoints are only accessible to enterprise accounts, and since I don't have access to such an account,
-these endpoints were disregarded.
+This library was developed for the Figma REST API, focusing on the core endpoints accessible across standard Figma plans. Enterprise-only or specialized endpoints are excluded.
 
-Due to inconsistencies in property naming across various endpoints (e.g., style_type and styleType), all naming
-conventions used within this library have been standardized to camel case, rather than adhering to the existing
-inconsistent naming in the API.
+Due to inconsistencies in property naming across various Figma API endpoints (e.g., `style_type` and `styleType`), all naming conventions used within this library are standardized to `camelCase`.
 
 ## Supported API endpoints
 * Comments
@@ -33,46 +29,48 @@ inconsistent naming in the API.
 
 ## Installation
 
-You can install php figma api library using Composer:
+You can install this library using Composer (requires PHP `>=8.1` and `ext-curl >=7.60.0`):
 
-```
+```bash
 composer require turkeryildirim/figma-api
 ```
 
-You will then need to:
+Then include Composer's autoloader in your application:
 
-* run ``composer install`` to get these dependencies added to your vendor directory
-* add the autoloader to your application with this line: ``require("vendor/autoload.php")``
+```php
+require 'vendor/autoload.php';
+```
 
 ## Documentation
 
-You can read more details about API endpoints and properties
-from [official Figma rest api  documentation](https://www.figma.com/developers/api).
+You can read full details about Figma API endpoints and properties in the [official Figma REST API documentation](https://developers.figma.com/docs/rest-api/).
 
-All fields are populated with response data received from the API endpoint, ensuring consistency with the designated 
-data type. For instance, if a field is defined as a boolean, but the response data from the endpoint returns it as a 
-string (e.g., "remote": "false"), it will still be converted to a boolean data type.
+All fields are populated with response data received from the API endpoint and normalized to consistent types:
+* Boolean strings (such as `"false"`) are converted to native booleans.
+* Empty response strings (`""`) and empty collections are normalized to `null`.
+* Missing fields defined on a response or DTO are marked as `null`.
 
-All empty fields in the response data (whether null or empty) are converted to null, regardless of the field’s original 
-type. For example, the children field is defined as an array but if the response data returns an empty array, this 
-field will be marked as null.
+By default, `GET` responses are cached in memory (`ArrayCache`) for 5 minutes (300 seconds) and invalidated on `POST`, `PUT`, and `DELETE` calls to the same endpoint. You can pass any PSR-16 `CacheInterface` driver (see `samples/CustomCacheSample.php`).
 
-Fields that are defined for the relevant response but are absent from the response data will also be marked as null 
-(e.g., user email).
+Actions and errors are logged using Monolog (`ErrorLogHandler`) by default. You can pass any PSR-3 `LoggerInterface` driver (see `samples/CustomLoggerSample.php`).
 
-By default all GET responses are stored into array cache driver for 5 minutes. You can pass your own cache driver, 
-just check out samples folder.
+## Breaking Changes (Upgrading from 1.x to 2.x)
 
-Also almost every action are stored as a log with default Monolog driver and ErrorLogHandler. You can pass your own 
-driver, just check out samples folder.
+If you are upgrading an existing integration from `1.x`, review the following behavioral and type changes:
+
+* **`FileKeyTrait::$filekey` renamed to `$fileKey`**: Affects `CommentType`, `ComponentType`, `ComponentSetType`, and `StyleType` (snake_case `file_key` and legacy `filekey` keys in input payloads are still accepted).
+* **`TypeStyleType::$hyperlink` type changed**: Changed from `?string` to `?HyperlinkType` (`Turker\FigmaAPI\Types\File\HyperlinkType` with `type`, `url`, and `nodeID`) to match the Figma REST API object schema.
+* **`CanvasNodeType::$flowStartingPoints` type changed**: Changed from `?FlowStartingPointsType` to `FlowStartingPointsType[]|null` (`?array`) to match the Figma REST API array schema.
+* **`PaintType::$filters` type changed**: Changed from `ImageFiltersType[]|null` (`?array`) to `?ImageFiltersType` to match the Figma REST API object schema.
+* **Map keys preserved (`preserveKeys: true`)**: `FileNodesResponse::$nodes`, `StylesTrait::$styles`, `ComponentNodeType::$componentPropertyDefinitions`, and `InstanceNodeType::$componentProperties` now preserve the Figma node ID, style ID, or property name keys instead of re-indexing to `0, 1, 2...`.
+* **`CommentsEndpoint::fetchComments()` query parameter fixed**: Now sends `as_md` instead of `ad_md`.
+* **`HttpClient` TLS verification enabled by default**: Guzzle `'verify'` defaults to `true` (use `$httpClient->setVerifySsl(false)` only if local development requires disabling TLS checks).
+* **`HttpClient` exception codes preserved**: `FigmaAPIException::getCode()` now retains the HTTP status code (such as `400`, `403`, `404`, `429`, `500`) instead of `0`.
+* **Unknown Figma node/action types**: `ChildrenTrait` and `InteractionType` now ignore unrecognized `type` values instead of throwing `UnhandledMatchError`.
 
 ## How to use
-Just check out [samples](https://github.com/turkeryildirim/php-figma-api/tree/main/samples) 
-and [tests](https://github.com/turkeryildirim/php-figma-api/tree/main/test)
-
-###
+Check out [samples](https://github.com/turkeryildirim/php-figma-api/tree/main/samples) and [tests](https://github.com/turkeryildirim/php-figma-api/tree/main/tests).
 
 ## License
 
-PHP library for Figma rest api is licensed
-under [MIT](https://github.com/turkeryildirim/php-figma-api/blob/main/LICENSE).
+PHP library for Figma REST API is licensed under [MIT](https://github.com/turkeryildirim/php-figma-api/blob/main/LICENSE).

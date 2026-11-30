@@ -9,9 +9,11 @@ Official Figma REST API docs: <https://developers.figma.com/docs/rest-api/>
 
 ### `Turker\FigmaAPI\FigmaClient` (`final class`)
 
+Exposes `public const VERSION` with the current SemVer package version string.
+
 | Method | Signature | Behavior |
 |---|---|---|
-| `__construct` | `__construct(LoggerInterface $logger = null, CacheInterface $cache = null)` | Stores optional PSR-3 logger and PSR-16 cache |
+| `__construct` | `__construct(?LoggerInterface $logger = null, ?CacheInterface $cache = null)` | Stores optional PSR-3 logger and PSR-16 cache |
 | `factory` | `public static function factory(?CacheInterface $cache = null, ?LoggerInterface $logger = null): FigmaClient` | Static factory (`$cache` first, `$logger` second) |
 | `setCacheDriver` | `public function setCacheDriver(?CacheInterface $cache): FigmaClient` | Fluent setter for PSR-16 cache |
 | `setLogDriver` | `public function setLogDriver(?LoggerInterface $logger): FigmaClient` | Fluent setter for PSR-3 logger |
@@ -23,13 +25,14 @@ Official Figma REST API docs: <https://developers.figma.com/docs/rest-api/>
 |---|---|---|
 | `__construct(?LoggerInterface $logger = null, ?CacheInterface $cache = null)` | — | Optional logger and cache |
 | `setApiKey(string $apiKey)` / `getApiKey()` | `HttpClient` / `string` | Sets `X-Figma-Token` header |
-| `setBaseUrl(string $baseUrl)` / `getBaseUrl()` | `HttpClient` / `string` | Default: `'https://api.figma.com/v1/'`; `setBaseUrl()` trims trailing `/` |
+| `setBaseUrl(string $baseUrl)` / `getBaseUrl()` | `HttpClient` / `string` | Default: `'https://api.figma.com/v1/'`; `setBaseUrl()` trims trailing `/`; `buildUrl()` joins clean `/` |
+| `setVerifySsl(bool $verify)` / `getVerifySsl()` | `HttpClient` / `bool` | Controls TLS certificate verification (default `true`) |
 | `getHeader()` / `setHeader(array $header)` / `addHeader(array $header)` | `array` / `HttpClient` | Manages request headers |
-| `get(string $endpoint, array $queryParams = [])` | `array` | Cached for 300s under `md5($this->buildUrl($endpoint, $queryParams))` |
-| `post(string $endpoint, mixed $body)` | `array` | JSON-encodes non-empty `$body` |
-| `put(string $endpoint, mixed $body)` | `array` | JSON-encodes non-empty `$body` |
-| `delete(string $endpoint, array $queryParams = [])` | `array` | Sends DELETE with optional query params |
-| `__injectTestHandler(MockHandler $mock)` | `void` | Injects Guzzle `MockHandler` for unit tests |
+| `get(string $endpoint, array $queryParams = [])` | `array` | Cached for 300s under `md5($this->buildUrl($endpoint, $queryParams))` and tracked per endpoint |
+| `post(string $endpoint, mixed $body)` | `array` | Invalidates tracked cache keys for `$endpoint`, JSON-encodes non-empty `$body` |
+| `put(string $endpoint, mixed $body)` | `array` | Invalidates tracked cache keys for `$endpoint`, JSON-encodes non-empty `$body` |
+| `delete(string $endpoint, array $queryParams = [])` | `array` | Invalidates tracked cache keys for `$endpoint`, sends DELETE with optional query params |
+| `__injectTestHandler(MockHandler $mock)` | `void` | Injects Guzzle `MockHandler` for unit tests and resets cached `GuzzleHttp\Client` |
 
 ---
 
@@ -49,17 +52,17 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchFileMetaData` | `fetchFileMetaData(string $key)` (`GET files/{key}/meta`) | `FileMetaResponse` | `public readonly FileMetaType $file` |
-| `fetchFile` | `fetchFile(string $key, ?string $ids = null, ?string $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null, bool $branchData = false)` (`GET files/{key}`) | `FilesResponse` | `public readonly FileType $file` |
-| `fetchFileNodes` | `fetchFileNodes(string $key, string $ids, ?string $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null)` (`GET files/{key}/nodes`) | `FileNodesResponse` | `public readonly ?array $nodes` (`FileNodeType[]\|null`) |
-| `fetchImages` | `fetchImages(string $key, string $ids, ?string $scale = null, ?string $format = null, ?string $version = null, bool $useAbsoluteBounds = false)` (`GET images/{key}`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['images']`) |
+| `fetchFile` | `fetchFile(string $key, string\|array\|null $ids = null, int\|string\|null $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null, bool $branchData = false)` (`GET files/{key}`) | `FilesResponse` | `public readonly FileType $file` |
+| `fetchFileNodes` | `fetchFileNodes(string $key, string\|array $ids, int\|string\|null $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null)` (`GET files/{key}/nodes`) | `FileNodesResponse` | `public readonly ?array $nodes` (`FileNodeType[]\|null`, key-preserved), `?string $name`, `?string $role`, `?string $lastModified`, `?string $thumbnailUrl`, `?string $version` |
+| `fetchImages` | `fetchImages(string $key, string\|array $ids, int\|string\|null $scale = null, ?string $format = null, ?string $version = null, bool $useAbsoluteBounds = false)` (`GET images/{key}`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['images']`) |
 | `fetchImageFills` | `fetchImageFills(string $key)` (`GET files/{key}/images`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['meta']['images']`) |
 
 ### 2.3 `CommentsEndpoint` (Comments & Reactions)
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
-| `fetchComments` | `fetchComments(string $fileKey, bool $asMd = false)` (`GET files/{fileKey}/comments`, sends query param `'ad_md'`) | `GetCommentsResponse` | `public readonly ?array $comments` (`CommentType[]\|null`) |
-| `storeComment` | `storeComment(string $fileKey, string $message, ?string $commentId = null)` (`POST files/{fileKey}/comments/`) | `PostCommentsResponse` | `public readonly CommentType $comment` |
+| `fetchComments` | `fetchComments(string $fileKey, bool $asMd = false)` (`GET files/{fileKey}/comments`, sends query param `'as_md'`) | `GetCommentsResponse` | `public readonly ?array $comments` (`CommentType[]\|null`) |
+| `storeComment` | `storeComment(string $fileKey, string $message, ?string $commentId = null, ?array $clientMeta = null)` (`POST files/{fileKey}/comments`) | `PostCommentsResponse` | `public readonly CommentType $comment` |
 | `removeComment` | `removeComment(string $fileKey, string $commentId)` (`DELETE files/{fileKey}/comments/{commentId}`) | `DeleteCommentsResponse` | `public readonly ?bool $status` (`!Helper::makeBoolean($data['error'])`) |
 | `fetchReactions` | `fetchReactions(string $fileKey, string $commentId, ?string $cursor = null)` (`GET files/{fileKey}/comments/{commentId}/reactions`) | `GetReactionsResponse` | `public readonly ?array $reactions` (`ReactionType[]\|null`), `public readonly ?PaginationType $pagination` |
 | `storeReaction` | `storeReaction(string $fileKey, string $commentId, string $emoji)` (`POST files/{fileKey}/comments/{commentId}/reactions`) | `PostReactionsResponse` | `public readonly ?bool $status` (`!Helper::makeBoolean($data['error'])`) |
@@ -70,7 +73,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchTeamComponents` | `fetchTeamComponents(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/components`) | `TeamComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
-| `fetchFileComponents` | `fetchFileComponents(string $filekey)` (`GET files/{filekey}/components`) | `FileComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
+| `fetchFileComponents` | `fetchFileComponents(string $fileKey)` (`GET files/{fileKey}/components`) | `FileComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
 | `fetchComponent` | `fetchComponent(string $key)` (`GET components/{key}`) | `ComponentResponse` | `int\|float\|null $status`, `?bool $error`, `?ComponentType $meta` |
 
 ### 2.5 `ComponentSetsEndpoint`
@@ -78,7 +81,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchTeamComponentSets` | `fetchTeamComponentSets(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/component_sets`) | `TeamComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'componentSets' => ?ComponentSetType[]]`) |
-| `fetchFileComponentSets` | `fetchFileComponentSets(string $filekey)` (`GET files/{filekey}/component_sets`) | `FileComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['componentSets' => ?ComponentSetType[]]`) |
+| `fetchFileComponentSets` | `fetchFileComponentSets(string $fileKey)` (`GET files/{fileKey}/component_sets`) | `FileComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['componentSets' => ?ComponentSetType[]]`) |
 | `fetchComponentSet` | `fetchComponentSet(string $key)` (`GET component_sets/{key}`) | `ComponentSetResponse` | `int\|float\|null $status`, `?bool $error`, `?ComponentSetType $meta` |
 
 ### 2.6 `StylesEndpoint`
@@ -86,7 +89,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchTeamStyles` | `fetchTeamStyles(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/styles`) | `TeamStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'styles' => ?StyleType[]]`) |
-| `fetchFileStyles` | `fetchFileStyles(string $filekey)` (`GET files/{filekey}/styles`) | `FileStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['styles' => ?StyleType[]]`) |
+| `fetchFileStyles` | `fetchFileStyles(string $fileKey)` (`GET files/{fileKey}/styles`) | `FileStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['styles' => ?StyleType[]]`) |
 | `fetchStyle` | `fetchStyle(string $key)` (`GET styles/{key}`) | `StyleResponse` | `int\|float\|null $status`, `?bool $error`, `?StyleType $meta` |
 
 ### 2.7 `ProjectsEndpoint`
@@ -100,7 +103,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
-| `fetchAll` | `fetchAll(string $fileKey)` (`GET files/{fileKey}/versions`) | `VersionHistoryResponse` | `?array $versions` (`VersionHistoryType[]\|null`), `?PaginationType $pagination` |
+| `fetchAll` | `fetchAll(string $fileKey, ?int $pageSize = null, ?string $before = null, ?string $after = null)` (`GET files/{fileKey}/versions`) | `VersionHistoryResponse` | `?array $versions` (`VersionHistoryType[]\|null`), `?PaginationType $pagination` |
 
 ---
 
@@ -119,7 +122,7 @@ All concrete classes below accept `array $data` in `__construct` and expose `pub
 - **File** (`Types\File\`):
   - **File Containers**: `FileType`, `FileMetaType`, `FileNodeType`
   - **Scene Nodes**: `DocumentNodeType`, `CanvasNodeType`, `SectionNodeType`, `FrameNodeType`, `GroupNodeType`, `ComponentNodeType`, `ComponentSetNodeType`, `InstanceNodeType`, `VectorNodeType`, `BooleanOperationNodeType`, `EllipseNodeType`, `LineNodeType`, `RectangleNodeType`, `RegularPolygonNodeType`, `StarNodeType`, `TextNodeType`, `WashiTapeNodeType`, `SliceNodeType`, `StickyNodeType`, `ShapeNodeType`, `ConnectorNodeType`, `TableNodeType`, `TableCellNodeType`
-  - **Sub-Structures & Styling**: `ArcDataType`, `ColorStopType`, `ColorType`, `ComponentPropertyDefinitionType`, `ComponentPropertyType`, `ComponentSetType`, `ComponentType`, `ConnectorEndpointType`, `ConnectorTextBackgroundType`, `DevStatusType`, `EffectType`, `FlowStartingPointsType`, `ImageFiltersType`, `InstanceSwapPreferredValueType`, `LayoutConstraintType`, `LayoutGridType`, `MeasurementOffsetInnerType`, `MeasurementOffsetOuterType`, `MeasurementStartEndType`, `MeasurementType`, `OverridesType`, `PaintOverrideType`, `PaintType`, `PathType`, `PrototypeDeviceType`, `RectangleType`, `StrokeWeightsType`, `StyleType`, `TypeStyleType`, `VariableAliasType`
+  - **Sub-Structures & Styling**: `ArcDataType`, `ColorStopType`, `ColorType`, `ComponentPropertyDefinitionType`, `ComponentPropertyType`, `ComponentSetType`, `ComponentType`, `ConnectorEndpointType`, `ConnectorTextBackgroundType`, `DevStatusType`, `EffectType`, `FlowStartingPointsType`, `HyperlinkType`, `ImageFiltersType`, `InstanceSwapPreferredValueType`, `LayoutConstraintType`, `LayoutGridType`, `MeasurementOffsetInnerType`, `MeasurementOffsetOuterType`, `MeasurementStartEndType`, `MeasurementType`, `OverridesType`, `PaintOverrideType`, `PaintType`, `PathType`, `PrototypeDeviceType`, `RectangleType`, `StrokeWeightsType`, `StyleType`, `TypeStyleType`, `VariableAliasType`
   - **Prototyping & Transitions**: `InteractionType`, `TriggerType`, `NavigationType`, `BackActionType`, `CloseActionType`, `NodeActionType`, `OpenUrlActionType`, `UpdateMediaRuntimeActionType`, `DirectionalTransitionType`, `SimpleTransitionType`, `EasingType`, `EasingFunctionCubicBezierType`, `EasingFunctionSpringType`
 
 > **Note**: Both `Types\Component\ComponentType` / `Types\File\ComponentType`, `Types\ComponentSet\ComponentSetType` / `Types\File\ComponentSetType`, and `Types\Style\StyleType` / `Types\File\StyleType` exist as distinct classes for top-level endpoint responses vs. embedded file metadata maps.

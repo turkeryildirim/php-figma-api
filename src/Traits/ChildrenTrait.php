@@ -40,10 +40,14 @@ trait ChildrenTrait
         $children    = null;
         $rawChildren = $data['children'] ?? null;
         if (is_array($rawChildren) && $rawChildren !== []) {
-            $children = [];
+            $items = [];
             foreach ($rawChildren as $value) {
-                $children[] = $this->match(Helper::asArray($value));
+                $matched = $this->match(Helper::asArray($value));
+                if ($matched !== null) {
+                    $items[] = $matched;
+                }
             }
+            $children = $items !== [] ? $items : null;
         }
         $this->children = $children;
     }
@@ -70,10 +74,11 @@ trait ChildrenTrait
         SliceNodeType|
         SectionNodeType|
         CanvasNodeType|
-        VectorNodeType
+        VectorNodeType|
+        null
     {
         return match ($data['type'] ?? null) {
-            'DOCUMENT' =>  new DocumentNodeType($data),
+            'DOCUMENT' => new DocumentNodeType($data),
             'FRAME' => new FrameNodeType($data),
             'SECTION' => new SectionNodeType($data),
             'CANVAS' => new CanvasNodeType($data),
@@ -95,7 +100,8 @@ trait ChildrenTrait
             'STICKY' => new StickyNodeType($data),
             'SHAPE_WITH_TEXT' => new ShapeNodeType($data),
             'CONNECTOR' => new ConnectorNodeType($data),
-            'WASHI_TAPE' => new WashiTapeNodeType($data)
+            'WASHI_TAPE' => new WashiTapeNodeType($data),
+            default => null,
         };
     }
 }

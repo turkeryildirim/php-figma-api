@@ -69,7 +69,7 @@ final class ComponentSetsTest extends AbstractBaseTestCase
     private function runSharedTests($data): void
     {
         $this->assertEquals('key', $data->key);
-        $this->assertEquals('file_key', $data->filekey);
+        $this->assertEquals('file_key', $data->fileKey);
         $this->assertEquals('node_id', $data->nodeId);
         $this->assertEquals('name', $data->name);
         $this->assertEquals('description', $data->description);

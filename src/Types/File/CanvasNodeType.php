@@ -23,7 +23,10 @@ class CanvasNodeType extends AbstractType
     use ScrollBehaviorTrait;
 
     public readonly ?string $prototypeStartNodeID;
-    public readonly ?FlowStartingPointsType $flowStartingPoints;
+    /**
+     * @var FlowStartingPointsType[]|null
+     */
+    public readonly ?array $flowStartingPoints;
     public readonly ?PrototypeDeviceType $prototypeDevice;
     /**
      * @var MeasurementType[]|null
@@ -37,7 +40,7 @@ class CanvasNodeType extends AbstractType
 
         $this->prototypeStartNodeID = Helper::asNullableString($data['prototypeStartNodeID'] ?? null);
 
-        $this->flowStartingPoints = Helper::makeObject(
+        $this->flowStartingPoints = Helper::makeArrayOfObjects(
             $data['flowStartingPoints'] ?? null,
             FlowStartingPointsType::class
         );

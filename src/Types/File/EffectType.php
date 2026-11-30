@@ -23,7 +23,6 @@ class EffectType extends AbstractType
     public readonly ?string $type;
     public readonly int|float|null $radius;
     public readonly ?bool $showShadowBehindNode;
-    public readonly ?string $blendMode;
     public readonly ?VectorType $offset;
     public readonly int|float|null $spread;
 

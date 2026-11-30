@@ -26,19 +26,21 @@ final class ComponentSetsEndpoint extends BaseEndpoint
         ?string $after = null,
         int $pageSize = 30
     ): TeamComponentSetsResponse {
-        $params = [
+        $params = $this->filterParams([
             'page_size' => $pageSize,
             'before' => $before,
-            'after' => $after
-        ];
+            'after' => $after,
+        ]);
         $data   = $this->client->get('teams/' . $teamId . '/component_sets', $params);
         return TeamComponentSetsResponse::build($data);
     }
-    public function fetchFileComponentSets(string $filekey): FileComponentSetsResponse
+
+    public function fetchFileComponentSets(string $fileKey): FileComponentSetsResponse
     {
-        $data = $this->client->get('files/' . $filekey . '/component_sets');
+        $data = $this->client->get('files/' . $fileKey . '/component_sets');
         return FileComponentSetsResponse::build($data);
     }
+
     public function fetchComponentSet(string $key): ComponentSetResponse
     {
         $data = $this->client->get('component_sets/' . $key);

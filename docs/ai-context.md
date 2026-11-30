@@ -30,7 +30,8 @@ When developing or reviewing code in this repository, apply these skills (and pa
 
 - **Namespace (`src/`)**: `Turker\FigmaAPI\`
 - **Namespace (`tests/`)**: `Turker\FigmaAPI\Tests\`
-- **PHP**: `>=8.1` (`declare(strict_types=1);` in source and test files, except `src/Responses/BaseResponse.php`)
+- **PHP**: `>=8.1` (`declare(strict_types=1);` in all source and test files)
+- **Library Version & Release Automation**: `FigmaClient::VERSION` holds the current SemVer version; `.github/workflows/php.yml` runs CI checks across PHP `8.1`–`8.5` and `scripts/bump-version.php` automates SemVer releases on pushes to `main`, tagging the release and merging back into `dev`.
 - **Base URL**: `https://api.figma.com/v1/`
 - **Auth**: Personal Access Token sent in HTTP header `X-Figma-Token`
 - **Runtime Dependencies**: `guzzlehttp/guzzle`, `monolog/monolog`, `psr/simple-cache` (see `composer.json` for version constraints)
@@ -53,19 +54,18 @@ All edits in `src/` and `tests/` must conform to:
      - `property.uninitializedReadonly` (traits initialize `public readonly` properties inside `__<traitName>()` via `AbstractType::runTraitMethods()`)
      - `property.readOnlyAssignNotInConstructor`
      - `missingType.iterableValue`
-     - `match.unhandled`
 
 ## 5. Core Architectural Conventions
 
 ### 5.1 Naming & Normalization
-- **camelCase properties**: Figma API payloads mix `snake_case` and `camelCase`. All DTO and Response properties use `camelCase` (exception: `FileKeyTrait::$filekey`).
+- **camelCase properties**: Figma API payloads mix `snake_case` and `camelCase`. All DTO and Response properties use `camelCase` (`FileKeyTrait::$fileKey` accepts `file_key`, `fileKey`, or `filekey` input keys).
 - **Empty strings become `null`**: `HttpClient::setEmptyStringToNull()` recursively converts `""` to `null` in decoded JSON responses before passing data to responses.
 - **Missing/empty fields become `null`**: DTO constructors and traits assign `null` when a field is absent or empty.
-- **Typed casting & validation**: Use `Helper::makeInteger()`, `Helper::makeBoolean()`, `Helper::makeObject()`, `Helper::makeArrayOfObjects()`, `Helper::makeFromEnum()`, and the strict `TypeError`-throwing extractors (`Helper::asString()`, `asNullableString()`, `asNumber()`, `asNullableNumber()`, `asNullableScalar()`, `asArray()`, `asNullableArray()`, `asNullableStringArray()`, `asNullableNumberArray()`). `Helper::makeFromEnum()` returns `?string` (the backed enum's string `value`), not an Enum object instance.
+- **Typed casting & validation**: Use `Helper::makeInteger()`, `Helper::makeBoolean()`, `Helper::makeObject()`, `Helper::makeArrayOfObjects()`, `Helper::makeFromEnum()`, `Helper::toTransformMatrix()`, and the strict `TypeError`-throwing extractors (`Helper::asString()`, `asNullableString()`, `asNumber()`, `asNullableNumber()`, `asNullableScalar()`, `asArray()`, `asNullableArray()`, `asNullableStringArray()`, `asNullableNumberArray()`). `Helper::makeFromEnum()` returns `?string` (the backed enum's string `value`), not an Enum object instance.
 
 ### 5.2 Endpoints (`src/Endpoints/`)
 - Concrete endpoints are `final class <Name>Endpoint extends BaseEndpoint`.
-- `BaseEndpoint` injects `protected HttpClient $client`.
+- `BaseEndpoint` injects `protected HttpClient $client` and provides `protected function filterParams(array $params): array` to omit `null` query parameters.
 - Methods call `$this->client->get|post|put|delete(...)` and return `<Name>Response::build($data)`.
 - `FilesEndpoint::fetchImages()` passes `$data['images']` and `FilesEndpoint::fetchImageFills()` passes `$data['meta']['images']` directly to `FileImagesResponse::build(...)`.
 
@@ -113,27 +113,22 @@ All edits in `src/` and `tests/` must conform to:
 7. Add mock JSON constants in `tests/ResponseMockData.php`, endpoint tests in `tests/Endpoints/`, and type tests in `tests/Types/` covering happy paths and all sad paths.
 8. Run `composer lint`, `composer analyse`, and `composer test`.
 
-## 8. Live Codebase Caveats
+## 8. Implementation Details & Conventions
 
 Keep these verified behaviors in mind when working with the current code:
 
-1. **`CommentsEndpoint::fetchComments()` query param (`src/Endpoints/CommentsEndpoint.php`)**:
-   - Sends `'ad_md' => var_export($asMd, true)` as the query parameter key.
-2. **`CommentsEndpoint::storeComment()` path & payload (`src/Endpoints/CommentsEndpoint.php`)**:
-   - Posts to `'files/' . $fileKey . '/comments/'` and accepts `$fileKey`, `$message`, and optional `$commentId` (no `client_meta` parameter).
-3. **`HttpClient::request()` exception code handling (`src/Util/HttpClient.php`)**:
-   - On HTTP status `>= 299`, throws `FigmaAPIException` with `$response->getStatusCode()`, which resolves the message from `FigmaAPIException::$errorCodes` for `400`, `403`, `404`, `429`, `500`. The outer `catch (ClientExceptionInterface | Exception $exception)` rethrows `new FigmaAPIException($exception->getMessage())` without forwarding `$exception->getCode()`, so the caught exception retains the mapped message with code `0`.
-4. **`HttpClient` TLS verification & `setBaseUrl()` (`src/Util/HttpClient.php`)**:
-   - `$defaults` sets `'verify' => false`.
-   - Default `$baseUrl` ends with `/` (`https://api.figma.com/v1/`), while `setBaseUrl()` strips trailing `/` with `rtrim()`. `buildUrl()` concatenates `$this->getBaseUrl() . $endpoint` (plus `Helper::toHttpQuery($queryParams)` when non-empty) directly.
-5. **`StyleTypeTrait::$styleType` type vs `samples/`**:
-   - `StyleTypeTrait::$styleType` is `?string` (populated via `Helper::makeFromEnum()`), not an enum object; note that `samples/Styles.php` and `samples/Files.php` reference `$styleType->value` on it.
-6. **`FileKeyTrait` property name (`src/Traits/FileKeyTrait.php`)**:
-   - Exposes `public readonly ?string $filekey;` (lowercase `k`).
-7. **Key preservation in map traits**:
-   - `ComponentsTrait` and `ComponentSetsTrait` call `Helper::makeArrayOfObjects(..., true)` (preserving map keys), whereas `StylesTrait`, `BranchesTrait`, and `BoundVariablesTrait` use `false` (re-indexed).
-8. **Trait reflection depth (`src/Types/AbstractType.php`)**:
+1. **Polymorphic unknown type handling (`ChildrenTrait::match()`, `InteractionType::match()`)**:
+   - Unknown `type` values return `null` from `match()` and are skipped when building `$children` or `$actions` arrays.
+2. **HttpClient SSL, URLs, Caching & Exceptions (`src/Util/HttpClient.php`)**:
+   - TLS certificate verification (`'verify' => true`) is enabled by default and configurable via `setVerifySsl(bool)`.
+   - `GuzzleHttp\Client` instance is reused across requests and invalidated whenever base URL, API key, headers, SSL setting, or test handler changes.
+   - `buildUrl()` joins base URL and endpoint path with clean single-slash normalization.
+   - `get()` records cache keys per normalized endpoint in `$endpointCacheKeys`, and `post()`, `put()`, and `delete()` invalidate all tracked keys for that endpoint via `removeFromCache()`.
+   - HTTP error responses (`>= 299`) inspect `$decoded['err'] ?? $decoded['message'] ?? $decoded['error'] ?? null` and preserve the HTTP status code on `FigmaAPIException`; the outer `catch` also forwards `(int) $exception->getCode()` and previous `Exception`.
+3. **Associative Map Key Preservation**:
+   - `ComponentsTrait`, `ComponentSetsTrait`, `StylesTrait`, `ComponentNodeType::$overrides`, `InstanceNodeType::$overrides`, and `FileNodesResponse::$nodes` preserve string map keys (`preserveKeys: true`). `BranchesTrait` and `BoundVariablesTrait` use sequential indexing (`false`).
+4. **Trait reflection depth (`src/Types/AbstractType.php`)**:
    - `runTraitMethods()` inspects traits on `$this` and its immediate parent (`$rc->getParentClass()`), not deeper ancestor classes.
-9. **Test naming / README path**:
+5. **Test layout note**:
    - `BooleanOperationNodeType` is tested by `tests/Types/File/BoolenOperationNodeTypeTest.php`.
-   - Root `README.md` links to `tree/main/test` rather than `tests`.
+   - `tests/Fixtures/SampleUnitEnum.php` provides a pure `UnitEnum` fixture for testing `EnumArrayTrait` unbacked enum behavior under PSR-1/PSR-4 rules.

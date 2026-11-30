@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turker\FigmaAPI\Tests\Util;
 
 use ArrayObject;
+use DateInterval;
 use InvalidArgumentException;
 use ReflectionClass;
 use Turker\FigmaAPI\Tests\AbstractBaseTestCase;
@@ -203,5 +204,24 @@ final class ArrayCacheTest extends AbstractBaseTestCase
 
         $this->assertTrue($this->cache->has('key4'));
         $this->assertEquals('value4', $result['key4']);
+    }
+
+    public function testDeleteMultipleWithIteratorAndTtlEdgeCases(): void
+    {
+        $this->cache->set('interval_key', 'val', new DateInterval('PT10S'));
+        $this->assertSame('val', $this->cache->get('interval_key'));
+
+        $ref                  = new ReflectionClass($this->cache);
+        $prop                 = $ref->getProperty('cache');
+        $store                = $prop->getValue($this->cache);
+        $store['expired_key'] = ['ttl' => time() - 10, 'content' => 'old'];
+        $prop->setValue($this->cache, $store);
+
+        $this->assertSame('fallback', $this->cache->get('expired_key', 'fallback'));
+        $this->assertFalse($this->cache->has('expired_key'));
+
+        $this->cache->deleteMultiple((new ArrayObject(['key1', 'key2']))->getIterator());
+        $this->assertFalse($this->cache->has('key1'));
+        $this->assertFalse($this->cache->has('key2'));
     }
 }

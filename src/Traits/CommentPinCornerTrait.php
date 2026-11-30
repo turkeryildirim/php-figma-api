@@ -9,7 +9,7 @@ use Turker\FigmaAPI\Util\Helper;
 
 trait CommentPinCornerTrait
 {
-    public ?string $commentPinCorner;
+    public readonly ?string $commentPinCorner;
     final protected function __commentPinCorner(array $data): void
     {
         $this->commentPinCorner = Helper::makeFromEnum(Helper::asNullableString($data['comment_pin_corner'] ?? null), CommentPinCornerEnum::class);

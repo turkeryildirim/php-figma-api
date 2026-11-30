@@ -22,22 +22,27 @@ class InteractionType extends AbstractType
         $actions    = null;
         $rawActions = $data['actions'] ?? null;
         if (is_array($rawActions) && $rawActions !== []) {
-            $actions = [];
+            $items = [];
             foreach ($rawActions as $action) {
-                $actions[] = $this->match(Helper::asArray($action));
+                $matched = $this->match(Helper::asArray($action));
+                if ($matched !== null) {
+                    $items[] = $matched;
+                }
             }
+            $actions = $items !== [] ? $items : null;
         }
         $this->actions = $actions;
     }
 
-    private function match(array $action): BackActionType|CloseActionType|NodeActionType|OpenUrlActionType|UpdateMediaRuntimeActionType
+    private function match(array $action): BackActionType|CloseActionType|NodeActionType|OpenUrlActionType|UpdateMediaRuntimeActionType|null
     {
-        return match ($action['type']) {
+        return match ($action['type'] ?? null) {
             'BACK' => new BackActionType($action),
             'CLOSE' => new CloseActionType($action),
             'URL' => new OpenUrlActionType($action),
             'UPDATE_MEDIA_RUNTIME' => new UpdateMediaRuntimeActionType($action),
-            'NODE' => new NodeActionType($action)
+            'NODE' => new NodeActionType($action),
+            default => null,
         };
     }
 }

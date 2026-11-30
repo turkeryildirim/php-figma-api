@@ -46,12 +46,12 @@ final class MeasurementTypeTest extends AbstractBaseTestCase
     }
     public function testInvalidOffset(): void
     {
-        $class = new MeasurementType([
-            'id' => 'id',
-            'freeText' => "asd",
-            'offset' => ['a' => 'b']
+        $this->expectException(TypeError::class);
+        new MeasurementType([
+            'id'       => 'id',
+            'freeText' => 'asd',
+            'offset'   => [],
         ]);
-        $this->assertObjectNotHasProperty('fixed', $class);
     }
     public function testInvalidFreeText(): void
     {

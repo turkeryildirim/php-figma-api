@@ -32,7 +32,8 @@ class InstanceNodeType extends FrameNodeType
 
         $this->componentProperties = Helper::makeArrayOfObjects(
             $data['componentProperties'] ?? null,
-            ComponentPropertyType::class
+            ComponentPropertyType::class,
+            true
         );
 
         $this->overrides = Helper::makeArrayOfObjects($data['overrides'] ?? null, OverridesType::class);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Turker\FigmaAPI\Types\File;
 
-use Turker\FigmaAPI\Enums\File\HyperlinkTypeEnum;
 use Turker\FigmaAPI\Enums\File\LineHeightUnitEnum;
 use Turker\FigmaAPI\Enums\File\SemanticItalicEnum;
 use Turker\FigmaAPI\Enums\File\SemanticWeightEnum;
@@ -41,7 +40,7 @@ class TypeStyleType extends AbstractType
     public readonly ?string $textAlignHorizontal;
     public readonly ?string $textAlignVertical;
     public readonly int|float|null $letterSpacing;
-    public readonly ?string $hyperlink;
+    public readonly ?HyperlinkType $hyperlink;
     /**
      * @var array<int|string>|null
      */
@@ -109,9 +108,9 @@ class TypeStyleType extends AbstractType
             TextAlignVerticalEnum::class
         );
 
-        $this->hyperlink = Helper::makeFromEnum(
-            Helper::asNullableString($data['hyperlink'] ?? null),
-            HyperlinkTypeEnum::class
+        $this->hyperlink = Helper::makeObject(
+            $data['hyperlink'] ?? null,
+            HyperlinkType::class
         );
 
         $this->lineHeightUnit = Helper::makeFromEnum(

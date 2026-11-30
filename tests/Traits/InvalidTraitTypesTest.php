@@ -346,10 +346,10 @@ final class InvalidTraitTypesTest extends AbstractBaseTestCase
         $this->expectException(TypeError::class);
         $this->__id(['id' => 10]);
     }
-    public function testInvalidFilekey(): void
+    public function testInvalidFileKey(): void
     {
         $this->expectException(TypeError::class);
-        $this->__filekey(['filekey' => 10]);
+        $this->__fileKey(['file_key' => 10]);
     }
     public function testInvalidEffects2(): void
     {

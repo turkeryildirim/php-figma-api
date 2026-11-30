@@ -71,7 +71,7 @@ final class StylesTest extends AbstractBaseTestCase
         $this->assertInstanceOf(UserType::class, $data->user);
         $this->assertEquals('name', $data->name);
         $this->assertEquals('key', $data->key);
-        $this->assertEquals('file_key', $data->filekey);
+        $this->assertEquals('file_key', $data->fileKey);
         $this->assertEquals('thumbnail_url', $data->thumbnailUrl);
         $this->assertNull($data->description);
         $this->assertEquals('sort_position', $data->sortPosition);

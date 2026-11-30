@@ -69,7 +69,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                 'rotation' => 19,
                 'imageRef' => 'imageRef',
                 'gifRef' => 'gifRef',
-                'filters' => [[
+                'filters' => [
                     'exposure' => 1,
                     'contrast' => 2,
                     'saturation' => 3,
@@ -77,7 +77,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                     'tint' => 5,
                     'highlights' => 6,
                     'shadows' => 7,
-                ]],
+                ],
             ]],
             'strokes' => [[
                 'visible' => true,
@@ -98,7 +98,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                 'rotation' => 19,
                 'imageRef' => 'imageRef',
                 'gifRef' => 'gifRef',
-                'filters' => [[
+                'filters' => [
                     'exposure' => 1,
                     'contrast' => 2,
                     'saturation' => 3,
@@ -106,7 +106,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                     'tint' => 5,
                     'highlights' => 6,
                     'shadows' => 7,
-                ]],
+                ],
             ]],
             'styles' => [[
                 'key' => 'key',
@@ -149,7 +149,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -157,7 +157,7 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -239,13 +239,13 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->fills[0]->rotation);
         $this->assertEquals('imageRef', $class->fills[0]->imageRef);
         $this->assertEquals('gifRef', $class->fills[0]->gifRef);
-        $this->assertEquals('1', $class->fills[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->fills[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->fills[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->fills[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->fills[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->fills[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->fills[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->fills[0]->filters->exposure);
+        $this->assertEquals('2', $class->fills[0]->filters->contrast);
+        $this->assertEquals('3', $class->fills[0]->filters->saturation);
+        $this->assertEquals('4', $class->fills[0]->filters->temperature);
+        $this->assertEquals('5', $class->fills[0]->filters->tint);
+        $this->assertEquals('6', $class->fills[0]->filters->highlights);
+        $this->assertEquals('7', $class->fills[0]->filters->shadows);
 
         $this->assertEquals('key', $class->styles[0]->key);
         $this->assertEquals('name', $class->styles[0]->name);
@@ -290,13 +290,13 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->textBackground->fills[0]->rotation);
         $this->assertEquals('imageRef', $class->textBackground->fills[0]->imageRef);
         $this->assertEquals('gifRef', $class->textBackground->fills[0]->gifRef);
-        $this->assertEquals('1', $class->textBackground->fills[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->textBackground->fills[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->textBackground->fills[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->textBackground->fills[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->textBackground->fills[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->textBackground->fills[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->textBackground->fills[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->textBackground->fills[0]->filters->exposure);
+        $this->assertEquals('2', $class->textBackground->fills[0]->filters->contrast);
+        $this->assertEquals('3', $class->textBackground->fills[0]->filters->saturation);
+        $this->assertEquals('4', $class->textBackground->fills[0]->filters->temperature);
+        $this->assertEquals('5', $class->textBackground->fills[0]->filters->tint);
+        $this->assertEquals('6', $class->textBackground->fills[0]->filters->highlights);
+        $this->assertEquals('7', $class->textBackground->fills[0]->filters->shadows);
 
         $this->assertEquals('GRADIENT_LINEAR', $class->strokes[0]->type);
         $this->assertEquals('7', $class->strokes[0]->opacity);
@@ -322,13 +322,13 @@ final class ConnectorNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->strokes[0]->rotation);
         $this->assertEquals('imageRef', $class->strokes[0]->imageRef);
         $this->assertEquals('gifRef', $class->strokes[0]->gifRef);
-        $this->assertEquals('1', $class->strokes[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->strokes[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->strokes[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->strokes[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->strokes[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->strokes[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->strokes[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->strokes[0]->filters->exposure);
+        $this->assertEquals('2', $class->strokes[0]->filters->contrast);
+        $this->assertEquals('3', $class->strokes[0]->filters->saturation);
+        $this->assertEquals('4', $class->strokes[0]->filters->temperature);
+        $this->assertEquals('5', $class->strokes[0]->filters->tint);
+        $this->assertEquals('6', $class->strokes[0]->filters->highlights);
+        $this->assertEquals('7', $class->strokes[0]->filters->shadows);
     }
     public function testWithMinData()
     {

@@ -90,6 +90,34 @@ final class Helper
         return array_chunk($parts, 3);
     }
 
+    /**
+     * Parses either a Figma 2D transform matrix array or a legacy 9-element matrix string.
+     *
+     * @return array<int, array<int, int|float|string>>|null
+     */
+    public static function toTransformMatrix(mixed $value): ?array
+    {
+        if (in_array($value, [null, false, '', '0', 0, 0.0, []], true)) {
+            return null;
+        }
+
+        if (is_array($value)) {
+            $matrix = [];
+            foreach ($value as $row) {
+                $rowArray = self::asArray($row);
+                $numRow   = [];
+                foreach ($rowArray as $cell) {
+                    $numRow[] = self::asNumber($cell);
+                }
+                $matrix[] = $numRow;
+            }
+
+            return $matrix;
+        }
+
+        return self::toArrayMatrix(self::asString($value));
+    }
+
     public static function makeInteger(mixed $value, int|float|null $default = null): int|float|null
     {
         if (is_numeric($value)) {

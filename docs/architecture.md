@@ -41,17 +41,18 @@ flowchart TD
    - `getWithApiKey(string $apiKey)` defaults `$logger` to `new Util\Logger()` (Monolog `'figma-api'` channel with `ErrorLogHandler(0, Level::Debug)`) and `$cache` to `new Util\ArrayCache()`, creates `HttpClient`, and sets the `X-Figma-Token` header via `setApiKey($apiKey)`.
 
 2. **HTTP Transport & Caching (`Util\HttpClient`)**:
-   - Base URI defaults to `https://api.figma.com/v1/` with `Content-Type: application/json`, `User-Agent: PHP Library for Figma Rest API`, `http_errors: false`, and `verify: false`.
-   - **`GET`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)` (`$this->getBaseUrl() . $endpoint`, plus `Helper::toHttpQuery($queryParams)` when non-empty) and cache key `md5($url)`. On cache hit (`is_array($cache)`), returns cached array without issuing an HTTP request. On cache miss, executes the request and stores the decoded payload for `300` seconds.
-   - **`POST` / `PUT`**: Logs the request, calls `$this->removeFromCache($endpoint)`, requires a non-empty `$body`, JSON-encodes `$body`, and sends the request.
-   - **`DELETE`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)`, removes cache entry `$url`, and sends the request.
+   - Base URI defaults to `https://api.figma.com/v1/` with `Content-Type: application/json`, `User-Agent: PHP Library for Figma Rest API`, `http_errors: false`, and `verify: true` (configurable via `setVerifySsl()` / `getVerifySsl()`).
+   - Reuses a single `GuzzleHttp\Client` instance created via `getHttpClient()` and resets it when configuration setters or `__injectTestHandler()` run.
+   - **`GET`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)` (`rtrim($base, '/') . '/' . ltrim($endpoint, '/')`, plus `Helper::toHttpQuery($queryParams)` when non-empty) and cache key `md5($url)`. On cache hit (`is_array($cache)`), returns cached array without issuing an HTTP request. On cache miss, executes the request, stores the decoded payload for `300` seconds, and tracks the key in `$endpointCacheKeys[ltrim($endpoint, '/')]`.
+   - **`POST` / `PUT`**: Logs the request, calls `$this->removeFromCache($endpoint)` to purge all tracked cache keys for that endpoint, requires a non-empty `$body`, JSON-encodes `$body`, and sends the request.
+   - **`DELETE`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)`, invalidates tracked cache keys via `$this->removeFromCache($endpoint)`, and sends the request.
    - **Response Normalization**: Every response with HTTP status `< 299` is decoded via `Helper::jsonDecode($content)` and passed through `setEmptyStringToNull()`, recursively converting `""` to `null`.
-   - **Test Hook**: `HttpClient::__injectTestHandler(MockHandler $mock)` attaches a Guzzle `MockHandler` via `HandlerStack`.
+   - **Test Hook**: `HttpClient::__injectTestHandler(MockHandler $mock)` attaches a Guzzle `MockHandler` via `HandlerStack` and resets the cached `GuzzleHttp\Client`.
 
 3. **Error Handling (`Exception\FigmaAPIException`)**:
-   - On HTTP status `>= 299`, `HttpClient` reads `err` from decoded JSON (if non-empty), logs at `error` level, and throws `FigmaAPIException` with the status code.
-   - `FigmaAPIException::__construct()` maps HTTP codes `400`, `403`, `404`, `429`, and `500` to standardized Figma error messages.
-   - The outer `catch (ClientExceptionInterface | Exception $exception)` in `HttpClient::request()` rethrows `new FigmaAPIException($exception->getMessage())`, keeping the resolved error message while resetting `$code` to `0`.
+   - On HTTP status `>= 299`, `HttpClient` reads `err`, `message`, or `error` from decoded JSON (when non-empty string), logs at `error` level, and throws `FigmaAPIException` with `$response->getStatusCode()`.
+   - `FigmaAPIException::__construct()` maps HTTP codes `400`, `403`, `404`, `429`, and `500` to standardized Figma error messages while preserving the status code.
+   - The outer `catch (ClientExceptionInterface | Exception $exception)` in `HttpClient::request()` logs the error and wraps it in `new FigmaAPIException($exception->getMessage(), (int) $exception->getCode(), $exception instanceof Exception ? $exception : null)`.
 
 ## 4. Reflection-Based Trait Hydration (`AbstractType`)
 
@@ -72,8 +73,8 @@ In `src/Types/File/`, Figma scene graph nodes combine class inheritance with pol
   - `FrameNodeType` <- `GroupNodeType`, `InstanceNodeType`, `ComponentNodeType` <- `ComponentSetNodeType`
   - `Types\Component\ComponentType` <- `Types\ComponentSet\ComponentSetType`
 - **Polymorphic Dispatchers**:
-  - `Traits\ChildrenTrait::match(array $data)` dispatches on `$data['type']` for node types: `DOCUMENT`, `FRAME`, `SECTION`, `CANVAS`, `VECTOR`, `BOOLEAN_OPERATION`, `GROUP`, `STAR`, `LINE`, `ELLIPSE`, `REGULAR_POLYGON`, `RECTANGLE`, `TABLE`, `TABLE_CELL`, `TEXT`, `SLICE`, `COMPONENT`, `COMPONENT_SET`, `INSTANCE`, `STICKY`, `SHAPE_WITH_TEXT`, `CONNECTOR`, `WASHI_TAPE`.
-  - `Types\File\InteractionType::match(array $action)` dispatches on `$action['type']`: `BACK` (`BackActionType`), `CLOSE` (`CloseActionType`), `URL` (`OpenUrlActionType`), `UPDATE_MEDIA_RUNTIME` (`UpdateMediaRuntimeActionType`), `NODE` (`NodeActionType`).
+  - `Traits\ChildrenTrait::match(array $data)` dispatches on `$data['type']` for node types: `DOCUMENT`, `FRAME`, `SECTION`, `CANVAS`, `VECTOR`, `BOOLEAN_OPERATION`, `GROUP`, `STAR`, `LINE`, `ELLIPSE`, `REGULAR_POLYGON`, `RECTANGLE`, `TABLE`, `TABLE_CELL`, `TEXT`, `SLICE`, `COMPONENT`, `COMPONENT_SET`, `INSTANCE`, `STICKY`, `SHAPE_WITH_TEXT`, `CONNECTOR`, `WASHI_TAPE` (returns `null` on unknown types, omitting them).
+  - `Types\File\InteractionType::match(array $action)` dispatches on `$action['type']`: `BACK` (`BackActionType`), `CLOSE` (`CloseActionType`), `URL` (`OpenUrlActionType`), `UPDATE_MEDIA_RUNTIME` (`UpdateMediaRuntimeActionType`), `NODE` (`NodeActionType`) (returns `null` on unknown types, omitting them).
   - `Types\File\NodeActionType` instantiates `DirectionalTransitionType` when `!empty($data['transition']['direction'])` is truthy, otherwise `SimpleTransitionType`.
   - `Types\Comment\ClientMetaType` selects `FrameOffsetRegionType`, `RegionType`, `FrameOffsetType`, or `VectorType` based on present keys and exposes `$clientMeta` directly and via `__invoke()`.
   - `Types\File\MeasurementType` selects `MeasurementOffsetOuterType` when `array_key_exists('fixed', $data['offset'])`, otherwise `MeasurementOffsetInnerType` for `$offset`.
@@ -84,7 +85,8 @@ In `src/Types/File/`, Figma scene graph nodes combine class inheritance with pol
   - `toHttpQuery(string|array $params): string` (maps `null` values to `'null'` literal in query string)
   - `getenv(string $name): ?string`
   - `jsonEncode(...)` / `jsonDecode(...)`
-  - `toArrayMatrix(string $identityMatrixString): ?array` (parses a comma-separated 9-element matrix string into a `3x3` nested array, used by `RelativeTransformTrait`)
+  - `toArrayMatrix(string $identityMatrixString): ?array` (parses a comma-separated 9-element matrix string into a `3x3` nested array)
+  - `toTransformMatrix(mixed $value): ?array` (parses either a Figma 2D transform matrix array or a legacy 9-element matrix string via `toArrayMatrix()`, used by `RelativeTransformTrait` and `PaintType`)
   - `makeInteger(mixed $value, int|float|null $default = null): int|float|null`
   - `makeBoolean(mixed $value, bool|null $default = null): ?bool` (parses `bool` and trimmed `"true"` / `"false"` strings)
   - `makeObject(mixed $data, string $class): mixed` (constructs `new $class($data)`; returns `null` if all object properties are empty and not `int`/`float`)

@@ -11,9 +11,18 @@ use Turker\FigmaAPI\Responses\VersionHistory\VersionHistoryResponse;
  */
 final class VersionHistoryEndpoint extends BaseEndpoint
 {
-    public function fetchAll(string $fileKey): VersionHistoryResponse
-    {
-        $data = $this->client->get('files/' . $fileKey . '/versions');
+    public function fetchAll(
+        string $fileKey,
+        ?int $pageSize = null,
+        ?string $before = null,
+        ?string $after = null
+    ): VersionHistoryResponse {
+        $params = $this->filterParams([
+            'page_size' => $pageSize,
+            'before' => $before,
+            'after' => $after,
+        ]);
+        $data   = $this->client->get('files/' . $fileKey . '/versions', $params);
         return VersionHistoryResponse::build($data);
     }
 }

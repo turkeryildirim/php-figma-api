@@ -28,6 +28,11 @@ final class HttpClient
     private array $header = [];
     private ?LoggerInterface $logger;
     private ?CacheInterface $cache;
+    private ?Client $client = null;
+    /**
+     * @var array<string, list<string>>
+     */
+    private array $endpointCacheKeys = [];
 
     /**
      * @var array{base_uri: string, headers: array<string, non-empty-array<string>|string>, http_errors: bool, verify: bool, handler?: callable(RequestInterface, array<mixed>): PromiseInterface<ResponseInterface, mixed>}
@@ -39,7 +44,7 @@ final class HttpClient
             'User-Agent' => 'PHP Library for Figma Rest API'
         ],
         'http_errors' => false,
-        'verify' => false,
+        'verify' => true,
     ];
 
     public function __construct(
@@ -54,6 +59,7 @@ final class HttpClient
     {
         $this->addHeader(['X-Figma-Token' => $apiKey]);
         $this->apiKey = $apiKey;
+        $this->client = null;
         return $this;
     }
 
@@ -65,12 +71,25 @@ final class HttpClient
     public function setBaseUrl(string $baseUrl): HttpClient
     {
         $this->baseUrl = rtrim($baseUrl, '/');
+        $this->client  = null;
         return $this;
     }
 
     public function getBaseUrl(): string
     {
         return $this->baseUrl;
+    }
+
+    public function setVerifySsl(bool $verify): HttpClient
+    {
+        $this->defaults['verify'] = $verify;
+        $this->client             = null;
+        return $this;
+    }
+
+    public function getVerifySsl(): bool
+    {
+        return $this->defaults['verify'];
     }
 
     /**
@@ -87,6 +106,7 @@ final class HttpClient
     public function setHeader(array $header): HttpClient
     {
         $this->header = $header;
+        $this->client = null;
         return $this;
     }
 
@@ -96,6 +116,7 @@ final class HttpClient
     public function addHeader(array $header): HttpClient
     {
         $this->header = array_merge($this->header, $header);
+        $this->client = null;
         return $this;
     }
 
@@ -126,7 +147,7 @@ final class HttpClient
     {
         $url = $this->buildUrl($endpoint, $queryParams);
         $this->log('info', 'DELETE request', [$url]);
-        $this->removeFromCache($url);
+        $this->removeFromCache($endpoint);
         return $this->request('delete', $endpoint, $queryParams);
     }
 
@@ -146,6 +167,8 @@ final class HttpClient
 
         $data = $this->request('get', $endpoint, $queryParams);
         $this->storeToCache($key, $data);
+        $normalized = ltrim($endpoint, '/');
+        $this->endpointCacheKeys[$normalized][] = $key;
         $this->log('info', 'GET request data set to cache', [$key]);
 
         return $data;
@@ -173,7 +196,7 @@ final class HttpClient
 
             $encodedBody = in_array($method, ['post', 'put'], true) ? Helper::jsonEncode($body) : null;
 
-            $client = new Client($this->prepareConfig());
+            $client = $this->getHttpClient();
 
             $uri = $this->buildUrl($endpoint, $queryParams);
 
@@ -183,7 +206,7 @@ final class HttpClient
 
             if ($response->getStatusCode() >= 299) {
                 $decoded         = Helper::jsonDecode($response->getBody()->getContents());
-                $err             = $decoded['err'] ?? null;
+                $err             = $decoded['err'] ?? $decoded['message'] ?? $decoded['error'] ?? null;
                 $returnedMessage = is_string($err) && $err !== '' ? 'Response message: ' . $err : '';
 
                 $this->log(
@@ -200,10 +223,26 @@ final class HttpClient
 
             $content = $response->getBody()->getContents();
             return $this->setEmptyStringToNull(Helper::jsonDecode($content));
+        } catch (FigmaAPIException $exception) {
+            $this->log('error', $exception->getMessage(), [$exception]);
+            throw $exception;
         } catch (ClientExceptionInterface | Exception $exception) {
             $this->log('error', $exception->getMessage(), [$exception]);
-            throw new FigmaAPIException($exception->getMessage());
+            throw new FigmaAPIException(
+                $exception->getMessage(),
+                (int) $exception->getCode(),
+                $exception instanceof Exception ? $exception : null
+            );
         }
+    }
+
+    private function getHttpClient(): Client
+    {
+        if ($this->client === null) {
+            $this->client = new Client($this->prepareConfig());
+        }
+
+        return $this->client;
     }
 
     private function log(mixed $level, string|Stringable $message, array $context = []): void
@@ -233,13 +272,20 @@ final class HttpClient
         return $this->cache?->get($key);
     }
 
-    private function removeFromCache(string $key): void
+    private function removeFromCache(string $endpoint): void
     {
         if (null === $this->cache) {
             return;
         }
 
-        $this->cache->delete($key);
+        $normalized = ltrim($endpoint, '/');
+        $keys       = $this->endpointCacheKeys[$normalized] ?? [];
+        $keys[]     = md5($this->buildUrl($endpoint));
+
+        foreach (array_unique($keys) as $key) {
+            $this->cache->delete($key);
+        }
+        unset($this->endpointCacheKeys[$normalized]);
     }
 
     /**
@@ -272,7 +318,9 @@ final class HttpClient
 
     private function buildUrl(string $endpoint, array $queryParams = []): string
     {
-        $url = $this->getBaseUrl() . $endpoint;
+        $base = rtrim($this->getBaseUrl(), '/');
+        $path = ltrim($endpoint, '/');
+        $url  = $path === '' ? $base . '/' : $base . '/' . $path;
         if ($queryParams !== []) {
             $url .= Helper::toHttpQuery($queryParams);
         }
@@ -283,5 +331,6 @@ final class HttpClient
     {
         $handlerStack              = HandlerStack::create($mock);
         $this->defaults['handler'] = $handlerStack;
+        $this->client              = null;
     }
 }

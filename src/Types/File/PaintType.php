@@ -37,10 +37,7 @@ class PaintType extends AbstractType
     public readonly int|float|null $scalingFactor;
     public readonly int|float|null $rotation;
     public readonly ?string $imageRef;
-    /**
-     * @var ImageFiltersType[]|null
-     */
-    public readonly ?array $filters;
+    public readonly ?ImageFiltersType $filters;
     public readonly ?string $gifRef;
 
 
@@ -67,15 +64,12 @@ class PaintType extends AbstractType
             PaintSolidScaleModeEnum::class
         );
 
-        $rawTransform         = $data['imageTransform'] ?? null;
-        $this->imageTransform = !in_array($rawTransform, [null, false, '', '0', 0, 0.0, []], true)
-            ? Helper::toArrayMatrix(Helper::asString($rawTransform))
-            : null;
+        $this->imageTransform = Helper::toTransformMatrix($data['imageTransform'] ?? null);
 
         $this->scalingFactor = Helper::makeInteger($data['scalingFactor'] ?? null);
         $this->rotation      = Helper::makeInteger($data['rotation'] ?? null);
         $this->imageRef      = Helper::asNullableString($data['imageRef'] ?? null);
         $this->gifRef        = Helper::asNullableString($data['gifRef'] ?? null);
-        $this->filters       = Helper::makeArrayOfObjects($data['filters'] ?? null, ImageFiltersType::class);
+        $this->filters       = Helper::makeObject($data['filters'] ?? null, ImageFiltersType::class);
     }
 }

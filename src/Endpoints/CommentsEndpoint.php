@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Turker\FigmaAPI\Endpoints;
 
-use Turker\FigmaAPI\Responses\Comments\PostCommentsResponse as PostCommentsResponse;
-use Turker\FigmaAPI\Responses\Comments\DeleteCommentsResponse as DeleteCommentsResponse;
-use Turker\FigmaAPI\Responses\Comments\DeleteReactionsResponse as DeleteReactionsResponse;
-use Turker\FigmaAPI\Responses\Comments\GetCommentsResponse as GetCommentsResponse;
-use Turker\FigmaAPI\Responses\Comments\GetReactionsResponse as GetReactionsResponse;
-use Turker\FigmaAPI\Responses\Comments\PostReactionsResponse as PostReactionsResponse;
+use Turker\FigmaAPI\Responses\Comments\DeleteCommentsResponse;
+use Turker\FigmaAPI\Responses\Comments\DeleteReactionsResponse;
+use Turker\FigmaAPI\Responses\Comments\GetCommentsResponse;
+use Turker\FigmaAPI\Responses\Comments\GetReactionsResponse;
+use Turker\FigmaAPI\Responses\Comments\PostCommentsResponse;
+use Turker\FigmaAPI\Responses\Comments\PostReactionsResponse;
 
 /**
  * https://www.figma.com/developers/api#comments
@@ -20,34 +20,44 @@ final class CommentsEndpoint extends BaseEndpoint
     {
         $data = $this->client->get(
             'files/' . $fileKey . '/comments',
-            ['ad_md' => var_export($asMd, true)]
+            ['as_md' => var_export($asMd, true)]
         );
         return GetCommentsResponse::build($data);
     }
+
     public function fetchReactions(string $fileKey, string $commentId, ?string $cursor = null): GetReactionsResponse
     {
-        $params = [];
-        if ($cursor !== null && $cursor !== '') {
-            $params['cursor'] = $cursor;
-        }
-        $data = $this->client->get(
+        $params = $cursor !== null && $cursor !== '' ? ['cursor' => $cursor] : [];
+        $data   = $this->client->get(
             'files/' . $fileKey . '/comments/' . $commentId . '/reactions',
             $params
         );
         return GetReactionsResponse::build($data);
     }
-    public function storeComment(string $fileKey, string $message, ?string $commentId = null): PostCommentsResponse
-    {
-        $body = [
-             'message' => $message,
-             'comment_id' => $commentId,
-        ];
+
+    /**
+     * @param array<string, mixed>|null $clientMeta
+     */
+    public function storeComment(
+        string $fileKey,
+        string $message,
+        ?string $commentId = null,
+        ?array $clientMeta = null
+    ): PostCommentsResponse {
+        $body = ['message' => $message];
+        if ($commentId !== null) {
+            $body['comment_id'] = $commentId;
+        }
+        if ($clientMeta !== null) {
+            $body['client_meta'] = $clientMeta;
+        }
         $data = $this->client->post(
-            'files/' . $fileKey . '/comments/',
+            'files/' . $fileKey . '/comments',
             $body
         );
         return PostCommentsResponse::build($data);
     }
+
     public function storeReaction(string $fileKey, string $commentId, string $emoji): PostReactionsResponse
     {
         $body = [
@@ -59,14 +69,15 @@ final class CommentsEndpoint extends BaseEndpoint
         );
         return PostReactionsResponse::build($data);
     }
+
     public function removeComment(string $fileKey, string $commentId): DeleteCommentsResponse
     {
-
         $data = $this->client->delete(
             'files/' . $fileKey . '/comments/' . $commentId,
         );
         return DeleteCommentsResponse::build($data);
     }
+
     public function removeReaction(string $fileKey, string $commentId, string $emoji): DeleteReactionsResponse
     {
         $data = $this->client->delete(

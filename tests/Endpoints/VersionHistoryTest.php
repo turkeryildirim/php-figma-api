@@ -52,4 +52,16 @@ final class VersionHistoryTest extends AbstractBaseTestCase
         $this->assertNull($data->versions);
         $this->assertNull($data->pagination);
     }
+
+    public function testFetchAllPassesPaginationQueryParamsAndOmitsNulls(): void
+    {
+        $this->successResponse(ResponseMockData::VERSION_HISTORY);
+        $endpoint = new VersionHistoryEndpoint($this->httpClient);
+        $endpoint->fetchAll('fileKey', 25, 'before-id', null);
+
+        $this->assertSame(
+            'page_size=25&before=before-id',
+            $this->mock->getLastRequest()?->getUri()->getQuery()
+        );
+    }
 }

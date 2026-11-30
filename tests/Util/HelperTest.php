@@ -296,4 +296,27 @@ final class HelperTest extends AbstractBaseTestCase
         $this->expectException(TypeError::class);
         Helper::asNullableNumberArray([1, 'bad']);
     }
+
+    public function testToArrayMatrixEmptyAndToTransformMatrixHappyAndSadPaths(): void
+    {
+        $this->assertNull(Helper::toArrayMatrix(''));
+        $this->assertNull(Helper::toTransformMatrix(null));
+        $this->assertNull(Helper::toTransformMatrix([]));
+        $this->assertSame([[1, 0, 0], [0, 1, 0]], Helper::toTransformMatrix([[1, 0, 0], [0, 1, 0]]));
+        $this->assertSame([['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']], Helper::toTransformMatrix('1,2,3,4,5,6,7,8,9'));
+
+        $this->expectException(TypeError::class);
+        Helper::toTransformMatrix([[1, 'bad', 0]]);
+    }
+
+    public function testMakeBooleanFalseStringAndGetenvCliFallback(): void
+    {
+        $this->assertFalse(Helper::makeBoolean('false'));
+
+        putenv('FIGMA_TEST_HELPER_VAR=hello_cli');
+        unset($_SERVER['FIGMA_TEST_HELPER_VAR']);
+        $this->assertSame('hello_cli', Helper::getenv('FIGMA_TEST_HELPER_VAR'));
+        putenv('FIGMA_TEST_HELPER_VAR');
+        $this->assertNull(Helper::getenv('FIGMA_TEST_HELPER_VAR'));
+    }
 }

@@ -88,4 +88,27 @@ final class InteractionTypeTest extends AbstractBaseTestCase
             'actions' => ['a']
         ]);
     }
+
+    public function testSupportsAllActionTypesAndSkipsUnknown(): void
+    {
+        $interaction = new InteractionType([
+            'trigger' => ['type' => 'ON_CLICK'],
+            'actions' => [
+                ['type' => 'BACK'],
+                ['type' => 'CLOSE'],
+                ['type' => 'URL', 'url' => 'https://example.com'],
+                ['type' => 'UPDATE_MEDIA_RUNTIME', 'mediaAction' => 'PLAY'],
+                ['type' => 'NODE', 'destinationId' => '1:2', 'navigation' => 'NAVIGATE'],
+                ['type' => 'UNKNOWN_ACTION'],
+            ],
+        ]);
+
+        $this->assertIsArray($interaction->actions);
+        $this->assertCount(5, $interaction->actions);
+        $this->assertSame('BACK', $interaction->actions[0]->type);
+        $this->assertSame('CLOSE', $interaction->actions[1]->type);
+        $this->assertSame('URL', $interaction->actions[2]->type);
+        $this->assertSame('UPDATE_MEDIA_RUNTIME', $interaction->actions[3]->type);
+        $this->assertSame('NODE', $interaction->actions[4]->type);
+    }
 }
