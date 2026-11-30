@@ -126,14 +126,14 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(release): bump version to ${TAG} [skip ci]"
             git pull origin main --rebase || true
-            git push origin main
           fi
 
           if git rev-parse "$TAG" >/dev/null 2>&1; then
             echo "Tag $TAG already exists. Skipping tag and release creation."
+            git push origin main
           else
-            git tag "$TAG"
-            git push origin "$TAG"
+            git tag -a "$TAG" -m "Release ${TAG}"
+            git push --atomic origin main "refs/tags/${TAG}"
             gh release create "$TAG" \
               --title "Release ${TAG}" \
               --generate-notes
