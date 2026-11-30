@@ -9,6 +9,7 @@ use Turker\FigmaAPI\Traits\DescriptionTrait;
 use Turker\FigmaAPI\Traits\IdTrait;
 use Turker\FigmaAPI\Traits\UserTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class VersionHistoryType extends AbstractType
 {
@@ -22,6 +23,6 @@ class VersionHistoryType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->label = $data['label'] ?? null;
+        $this->label = Helper::asNullableString($data['label'] ?? null);
     }
 }

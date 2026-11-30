@@ -16,6 +16,6 @@ final class FileNodesResponse extends BaseResponse
     public readonly ?array $nodes;
     public function __construct(array $data)
     {
-        $this->nodes = Helper::makeArrayOfObjects($data['nodes'], FileNodeType::class);
+        $this->nodes = Helper::makeArrayOfObjects($data['nodes'] ?? null, FileNodeType::class);
     }
 }

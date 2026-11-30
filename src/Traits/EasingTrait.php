@@ -12,6 +12,6 @@ trait EasingTrait
     public readonly ?EasingType $easing;
     final protected function __easing(array $data): void
     {
-        $this->easing = Helper::makeObject($data['easing'], EasingType::class);
+        $this->easing = Helper::makeObject($data['easing'] ?? null, EasingType::class);
     }
 }

@@ -16,13 +16,10 @@ final class StyleResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->status = Helper::makeInteger($data['status']);
-        $this->error  = Helper::makeBoolean($data['error']);
+        $this->status = Helper::makeInteger($data['status'] ?? null);
+        $this->error  = Helper::makeBoolean($data['error'] ?? null);
 
-        $meta = null;
-        if (!empty($data['meta'])) {
-            $meta = new StyleType($data['meta']);
-        }
-        $this->meta = $meta;
+        $rawMeta    = $data['meta'] ?? null;
+        $this->meta = is_array($rawMeta) && $rawMeta !== [] ? new StyleType($rawMeta) : null;
     }
 }

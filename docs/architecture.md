@@ -42,7 +42,7 @@ flowchart TD
 
 2. **HTTP Transport & Caching (`Util\HttpClient`)**:
    - Base URI defaults to `https://api.figma.com/v1/` with `Content-Type: application/json`, `User-Agent: PHP Library for Figma Rest API`, `http_errors: false`, and `verify: false`.
-   - **`GET`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)` (`$this->getBaseUrl() . $endpoint`, plus `Helper::toHttpQuery($queryParams)` when non-empty) and cache key `md5($url)`. On cache hit (`fetchFromCache($key) !== null`), returns cached data without issuing an HTTP request. On cache miss, executes the request and stores the decoded payload for `300` seconds.
+   - **`GET`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)` (`$this->getBaseUrl() . $endpoint`, plus `Helper::toHttpQuery($queryParams)` when non-empty) and cache key `md5($url)`. On cache hit (`is_array($cache)`), returns cached array without issuing an HTTP request. On cache miss, executes the request and stores the decoded payload for `300` seconds.
    - **`POST` / `PUT`**: Logs the request, calls `$this->removeFromCache($endpoint)`, requires a non-empty `$body`, JSON-encodes `$body`, and sends the request.
    - **`DELETE`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)`, removes cache entry `$url`, and sends the request.
    - **Response Normalization**: Every response with HTTP status `< 299` is decoded via `Helper::jsonDecode($content)` and passed through `setEmptyStringToNull()`, recursively converting `""` to `null`.
@@ -61,7 +61,7 @@ DTOs under `src/Types/` compose reusable traits from `src/Traits/`. Each propert
 
 When a DTO constructor calls `$this->runTraitMethods($data)`:
 1. `ReflectionClass($this)` inspects traits on `$this` and its immediate parent (`$rc->getParentClass()`).
-2. Every callable method on those traits is invoked with `$data`.
+2. Every callable method on those traits is invoked via `$rc->getMethod($methodName)->invoke($this, $data)`.
 
 ### Node Inheritance & Polymorphism
 
@@ -89,5 +89,6 @@ In `src/Types/File/`, Figma scene graph nodes combine class inheritance with pol
   - `makeBoolean(mixed $value, bool|null $default = null): ?bool` (parses `bool` and trimmed `"true"` / `"false"` strings)
   - `makeObject(mixed $data, string $class): mixed` (constructs `new $class($data)`; returns `null` if all object properties are empty and not `int`/`float`)
   - `makeArrayOfObjects(mixed $data, string $class, bool $preserveKeys = false): ?array` (hydrates array of objects; returns `null` if empty or all hydrated items are empty)
-  - `makeFromEnum(?string $data, string $class, ?string $default = null): ?string` (validates with `enum_exists($class)` and `$class::hasValue($data)`, returning string value)
+  - `makeFromEnum(?string $data, string $class, ?string $default = null): ?string` (validates with `enum_exists($class)` and `is_subclass_of($class, BackedEnum::class)`, calling `$class::tryFrom($data)` and returning string value)
+  - Strict `TypeError`-throwing extractors: `asString()`, `asNullableString()`, `asNumber()`, `asNullableNumber()`, `asNullableScalar()`, `asArray()`, `asNullableArray()`, `asNullableStringArray()`, `asNullableNumberArray()`
 - All enums in `src/Enums/` are `string`-backed enums using `Traits\EnumArrayTrait` (`names()`, `values()`, `asArray()`, `hasValue()`, `hasName()`).

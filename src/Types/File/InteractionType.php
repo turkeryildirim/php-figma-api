@@ -17,12 +17,14 @@ class InteractionType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->trigger = Helper::makeObject($data['trigger'], TriggerType::class);
+        $this->trigger = Helper::makeObject($data['trigger'] ?? null, TriggerType::class);
 
-        $actions = null;
-        if (!empty($data['actions']) && is_array($data['actions'])) {
-            foreach ($data['actions'] as $action) {
-                $actions[] = $this->match($action);
+        $actions    = null;
+        $rawActions = $data['actions'] ?? null;
+        if (is_array($rawActions) && $rawActions !== []) {
+            $actions = [];
+            foreach ($rawActions as $action) {
+                $actions[] = $this->match(Helper::asArray($action));
             }
         }
         $this->actions = $actions;

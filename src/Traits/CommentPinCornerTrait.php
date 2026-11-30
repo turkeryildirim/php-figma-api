@@ -12,6 +12,6 @@ trait CommentPinCornerTrait
     public ?string $commentPinCorner;
     final protected function __commentPinCorner(array $data): void
     {
-        $this->commentPinCorner = Helper::makeFromEnum($data['comment_pin_corner'], CommentPinCornerEnum::class);
+        $this->commentPinCorner = Helper::makeFromEnum(Helper::asNullableString($data['comment_pin_corner'] ?? null), CommentPinCornerEnum::class);
     }
 }

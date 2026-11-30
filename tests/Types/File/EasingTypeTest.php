@@ -48,7 +48,7 @@ final class EasingTypeTest extends AbstractBaseTestCase
             'type' => 'EASE_OUT',
             'easingFunctionCubicBezier' => ['a' => 1],
         ]);
-        $this->assertNull($class->easingFunctionCubicBezier->x1);
+        $this->assertNull($class->easingFunctionCubicBezier);
     }
     public function testInvalidEasingFunctionSpring(): void
     {
@@ -56,6 +56,6 @@ final class EasingTypeTest extends AbstractBaseTestCase
             'type' => 'EASE_OUT',
             'easingFunctionSpring' => ['a' => 1],
         ]);
-        $this->assertNull($class->easingFunctionSpring->mass);
+        $this->assertNull($class->easingFunctionSpring);
     }
 }

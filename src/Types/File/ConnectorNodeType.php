@@ -68,34 +68,34 @@ class ConnectorNodeType extends AbstractType
         $this->runTraitMethods($data);
 
         $this->connectorStartStrokeCap = Helper::makeFromEnum(
-            $data['connectorStartStrokeCap'],
+            Helper::asNullableString($data['connectorStartStrokeCap'] ?? null),
             ConnectorStrokeCapEnum::class,
             ConnectorStrokeCapEnum::NONE->value
         );
 
         $this->connectorEndStrokeCap = Helper::makeFromEnum(
-            $data['connectorEndStrokeCap'],
+            Helper::asNullableString($data['connectorEndStrokeCap'] ?? null),
             ConnectorStrokeCapEnum::class,
             ConnectorStrokeCapEnum::NONE->value
         );
 
         $this->connectorLineType = Helper::makeFromEnum(
-            $data['connectorLineType'],
+            Helper::asNullableString($data['connectorLineType'] ?? null),
             ConnectorLineTypeEnum::class
         );
 
         $this->connectorStart = Helper::makeObject(
-            $data['connectorStart'],
+            $data['connectorStart'] ?? null,
             ConnectorEndpointType::class
         );
 
         $this->connectorEnd = Helper::makeObject(
-            $data['connectorEnd'],
+            $data['connectorEnd'] ?? null,
             ConnectorEndpointType::class
         );
 
         $this->textBackground = Helper::makeObject(
-            $data['textBackground'],
+            $data['textBackground'] ?? null,
             ConnectorTextBackgroundType::class
         );
     }

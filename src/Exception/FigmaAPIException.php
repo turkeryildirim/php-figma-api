@@ -8,6 +8,9 @@ use Exception;
 
 class FigmaAPIException extends Exception
 {
+    /**
+     * @var array<int, string>
+     */
     private array $errorCodes = [
         400 => 'Parameters are invalid or malformed. Please check the input formats. This error can also happen if the requested resources are too large to complete the request, which results in a timeout. Please reduce the number and size of objects requested.',
         403 => 'The request was valid, but the server is refusing action. This can happen if the caller does not have the necessary permissions, or when making HTTP requests instead of HTTPS requests.',

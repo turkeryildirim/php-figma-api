@@ -15,6 +15,6 @@ trait BoundVariablesTrait
     public readonly ?array $boundVariables;
     final protected function __boundVariables(array $data): void
     {
-        $this->boundVariables = Helper::makeArrayOfObjects($data['boundVariables'], VariableAliasType::class);
+        $this->boundVariables = Helper::makeArrayOfObjects($data['boundVariables'] ?? null, VariableAliasType::class);
     }
 }

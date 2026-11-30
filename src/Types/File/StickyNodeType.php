@@ -35,6 +35,6 @@ class StickyNodeType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->authorVisible = Helper::makeBoolean($data['authorVisible'], false);
+        $this->authorVisible = Helper::makeBoolean($data['authorVisible'] ?? null, false);
     }
 }

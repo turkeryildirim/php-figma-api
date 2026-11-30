@@ -222,4 +222,78 @@ final class HelperTest extends AbstractBaseTestCase
         $val = Helper::makeFromEnum('aaaa', StyleTypeEnum::class);
         $this->assertNull($val);
     }
+    public function testJsonEncodeAndDecodeWithInvalidDepth(): void
+    {
+        $this->assertNull(Helper::jsonEncode(['a' => 1], 0, 0));
+        $this->assertSame([], Helper::jsonDecode('{"a":1}', true, 0));
+    }
+    public function testAsStringAndNullableStringHappyPaths(): void
+    {
+        $this->assertSame('hello', Helper::asString('hello'));
+        $this->assertSame('hello', Helper::asNullableString('hello'));
+        $this->assertNull(Helper::asNullableString(null));
+    }
+    public function testAsStringThrowsTypeErrorOnInvalidInput(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asString(123);
+    }
+    public function testAsNullableStringThrowsTypeErrorOnInvalidInput(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asNullableString(123);
+    }
+    public function testAsNumberAndNullableNumberHappyPaths(): void
+    {
+        $this->assertSame(10, Helper::asNumber(10));
+        $this->assertSame(1.5, Helper::asNumber(1.5));
+        $this->assertSame(0, Helper::asNumber(null, 0));
+        $this->assertSame(2.5, Helper::asNullableNumber(2.5));
+        $this->assertNull(Helper::asNullableNumber(null));
+    }
+    public function testAsNumberThrowsTypeErrorOnInvalidInput(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asNumber('10');
+    }
+    public function testAsNullableNumberThrowsTypeErrorOnInvalidInput(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asNullableNumber('10');
+    }
+    public function testAsNullableScalarHappyAndSadPaths(): void
+    {
+        $this->assertNull(Helper::asNullableScalar(null));
+        $this->assertSame('abc', Helper::asNullableScalar('abc'));
+        $this->assertSame(42, Helper::asNullableScalar(42));
+        $this->assertSame(3.14, Helper::asNullableScalar(3.14));
+
+        $this->expectException(TypeError::class);
+        Helper::asNullableScalar(['not-scalar']);
+    }
+    public function testAsArrayAndTypedArrayHelpersHappyPaths(): void
+    {
+        $this->assertSame(['a' => 1], Helper::asArray(['a' => 1]));
+        $this->assertNull(Helper::asNullableArray(null));
+        $this->assertSame(['x'], Helper::asNullableArray(['x']));
+        $this->assertNull(Helper::asNullableStringArray(null));
+        $this->assertSame(['a', 'b'], Helper::asNullableStringArray(['a', 'b']));
+        $this->assertNull(Helper::asNullableNumberArray(null));
+        $this->assertSame([1, 2.5], Helper::asNullableNumberArray([1, 2.5]));
+    }
+    public function testAsArrayThrowsTypeErrorOnInvalidInput(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asArray('invalid');
+    }
+    public function testAsNullableStringArrayThrowsTypeErrorOnInvalidElement(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asNullableStringArray(['ok', 123]);
+    }
+    public function testAsNullableNumberArrayThrowsTypeErrorOnInvalidElement(): void
+    {
+        $this->expectException(TypeError::class);
+        Helper::asNullableNumberArray([1, 'bad']);
+    }
 }

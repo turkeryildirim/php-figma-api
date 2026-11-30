@@ -43,7 +43,7 @@ class TypeStyleType extends AbstractType
     public readonly int|float|null $letterSpacing;
     public readonly ?string $hyperlink;
     /**
-     * @var int[]|null
+     * @var array<int|string>|null
      */
     public readonly ?array $opentypeFlags;
     public readonly int|float|null $lineHeightPx;
@@ -58,82 +58,85 @@ class TypeStyleType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->fontFamily                = $data['fontFamily'];
-        $this->fontWeight                = Helper::makeInteger($data['fontWeight']);
-        $this->fontSize                  = Helper::makeInteger($data['fontSize']);
-        $this->lineHeightPx              = Helper::makeInteger($data['lineHeightPx']);
-        $this->fontPostScriptName        = $data['fontPostScriptName'] ?? null;
-        $this->fontStyle                 = $data['fontStyle'] ?? null;
-        $this->paragraphSpacing          = Helper::makeInteger($data['paragraphSpacing'], 0);
-        $this->paragraphIndent           = Helper::makeInteger($data['paragraphIndent'], 0);
-        $this->listSpacing               = Helper::makeInteger($data['listSpacing'], 0);
-        $this->italic                    = Helper::makeBoolean($data['italic'], false);
-        $this->maxLines                  = Helper::makeInteger($data['maxLines']);
-        $this->letterSpacing             = Helper::makeInteger($data['letterSpacing']);
-        $this->lineHeightPercent         = Helper::makeInteger($data['lineHeightPercent'], 100);
-        $this->lineHeightPercentFontSize = Helper::makeInteger($data['lineHeightPercentFontSize']);
-        $this->isOverrideOverTextStyle   = Helper::makeBoolean($data['isOverrideOverTextStyle'], false);
+        $this->fontFamily                = Helper::asNullableString($data['fontFamily'] ?? null);
+        $this->fontWeight                = Helper::makeInteger($data['fontWeight'] ?? null);
+        $this->fontSize                  = Helper::makeInteger($data['fontSize'] ?? null);
+        $this->lineHeightPx              = Helper::makeInteger($data['lineHeightPx'] ?? null);
+        $this->fontPostScriptName        = Helper::asNullableString($data['fontPostScriptName'] ?? null);
+        $this->fontStyle                 = Helper::asNullableString($data['fontStyle'] ?? null);
+        $this->paragraphSpacing          = Helper::makeInteger($data['paragraphSpacing'] ?? null, 0);
+        $this->paragraphIndent           = Helper::makeInteger($data['paragraphIndent'] ?? null, 0);
+        $this->listSpacing               = Helper::makeInteger($data['listSpacing'] ?? null, 0);
+        $this->italic                    = Helper::makeBoolean($data['italic'] ?? null, false);
+        $this->maxLines                  = Helper::makeInteger($data['maxLines'] ?? null);
+        $this->letterSpacing             = Helper::makeInteger($data['letterSpacing'] ?? null);
+        $this->lineHeightPercent         = Helper::makeInteger($data['lineHeightPercent'] ?? null, 100);
+        $this->lineHeightPercentFontSize = Helper::makeInteger($data['lineHeightPercentFontSize'] ?? null);
+        $this->isOverrideOverTextStyle   = Helper::makeBoolean($data['isOverrideOverTextStyle'] ?? null, false);
 
 
         $this->textCase = Helper::makeFromEnum(
-            $data['textCase'] ?? null,
+            Helper::asNullableString($data['textCase'] ?? null),
             TextCaseEnum::class,
             TextCaseEnum::ORIGINAL->value,
         );
 
         $this->textDecoration = Helper::makeFromEnum(
-            $data['textDecoration'],
+            Helper::asNullableString($data['textDecoration'] ?? null),
             TextDecorationEnum::class,
             TextDecorationEnum::NONE->value
         );
 
         $this->textAutoResize = Helper::makeFromEnum(
-            $data['textAutoResize'],
+            Helper::asNullableString($data['textAutoResize'] ?? null),
             TextAutoResizeEnum::class,
             TextAutoResizeEnum::NONE->value
         );
 
         $this->textTruncation = Helper::makeFromEnum(
-            $data['textTruncation'],
+            Helper::asNullableString($data['textTruncation'] ?? null),
             TextTruncationEnum::class,
             TextTruncationEnum::DISABLED->value
         );
 
         $this->textAlignHorizontal = Helper::makeFromEnum(
-            $data['textAlignHorizontal'],
+            Helper::asNullableString($data['textAlignHorizontal'] ?? null),
             TextAlignHorizontalEnum::class
         );
 
         $this->textAlignVertical = Helper::makeFromEnum(
-            $data['textAlignVertical'],
+            Helper::asNullableString($data['textAlignVertical'] ?? null),
             TextAlignVerticalEnum::class
         );
 
         $this->hyperlink = Helper::makeFromEnum(
-            $data['hyperlink'],
+            Helper::asNullableString($data['hyperlink'] ?? null),
             HyperlinkTypeEnum::class
         );
 
         $this->lineHeightUnit = Helper::makeFromEnum(
-            $data['lineHeightUnit'],
+            Helper::asNullableString($data['lineHeightUnit'] ?? null),
             LineHeightUnitEnum::class
         );
 
         $this->semanticWeight = Helper::makeFromEnum(
-            $data['semanticWeight'],
+            Helper::asNullableString($data['semanticWeight'] ?? null),
             SemanticWeightEnum::class
         );
 
         $this->semanticItalic = Helper::makeFromEnum(
-            $data['semanticItalic'],
+            Helper::asNullableString($data['semanticItalic'] ?? null),
             SemanticItalicEnum::class
         );
 
         $opentypeFlags = null;
-        if (!empty($data['opentypeFlags']) && is_array($data['opentypeFlags'])) {
+        $rawFlags      = $data['opentypeFlags'] ?? null;
+        if (is_array($rawFlags) && $rawFlags !== []) {
             $opentypeFlags = [];
-            foreach ($data['opentypeFlags'] as $k => $v) {
-                $opentypeFlags[$k] = $v;
+            foreach ($rawFlags as $k => $v) {
+                if (is_int($v) || is_string($v)) {
+                    $opentypeFlags[$k] = $v;
+                }
             }
         }
         $this->opentypeFlags = $opentypeFlags;

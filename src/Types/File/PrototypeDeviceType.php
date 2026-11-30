@@ -19,10 +19,20 @@ class PrototypeDeviceType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->presetIdentifier = $data['presetIdentifier'] ?? null;
+        $this->presetIdentifier = Helper::asNullableString($data['presetIdentifier'] ?? null);
 
-        $this->type     = Helper::makeFromEnum($data['type'], PrototypeDeviceTypeEnum::class, 'NONE');
-        $this->rotation = Helper::makeFromEnum($data['rotation'], RotationEnum::class);
-        $this->size     = Helper::makeFromEnum($data['size'], SizeEnum::class);
+        $this->type     = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            PrototypeDeviceTypeEnum::class,
+            'NONE'
+        );
+        $this->rotation = Helper::makeFromEnum(
+            Helper::asNullableString($data['rotation'] ?? null),
+            RotationEnum::class
+        );
+        $this->size     = Helper::makeFromEnum(
+            Helper::asNullableString($data['size'] ?? null),
+            SizeEnum::class
+        );
     }
 }

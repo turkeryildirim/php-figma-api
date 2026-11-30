@@ -18,11 +18,11 @@ trait EnumArrayTrait
 
     public static function asArray(): array
     {
-        if (empty(self::values())) {
+        if (self::values() === []) {
             return self::names();
         }
 
-        if (empty(self::names())) {
+        if (self::names() === []) {
             return self::values();
         }
 
@@ -31,11 +31,11 @@ trait EnumArrayTrait
 
     public static function hasValue(mixed $value): bool
     {
-        return in_array($value, self::values());
+        return in_array($value, self::values(), true);
     }
 
     public static function hasName(string $name): bool
     {
-        return in_array($name, self::names());
+        return in_array($name, self::names(), true);
     }
 }

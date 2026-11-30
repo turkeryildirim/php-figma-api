@@ -26,24 +26,27 @@ class NodeActionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->resetInteractiveComponents = Helper::makeBoolean($data['resetInteractiveComponents'], false);
-        $this->resetScrollPosition        = Helper::makeBoolean($data['resetScrollPosition'], false);
-        $this->resetVideoPosition         = Helper::makeBoolean($data['resetVideoPosition'], false);
-        $this->preserveScrollPosition     = Helper::makeBoolean($data['preserveScrollPosition'], false);
+        $this->resetInteractiveComponents = Helper::makeBoolean($data['resetInteractiveComponents'] ?? null, false);
+        $this->resetScrollPosition        = Helper::makeBoolean($data['resetScrollPosition'] ?? null, false);
+        $this->resetVideoPosition         = Helper::makeBoolean($data['resetVideoPosition'] ?? null, false);
+        $this->preserveScrollPosition     = Helper::makeBoolean($data['preserveScrollPosition'] ?? null, false);
 
         $this->overlayRelativePosition = Helper::makeObject(
-            $data['overlayRelativePosition'],
+            $data['overlayRelativePosition'] ?? null,
             VectorType::class
         );
 
         $this->navigation = Helper::makeObject(
-            $data['navigation'],
+            $data['navigation'] ?? null,
             NavigationType::class
         );
 
-        $class = (!empty($data['transition']) && !empty($data['transition']['direction'])) ?
-            DirectionalTransitionType::class : SimpleTransitionType::class;
-
-        $this->transition = Helper::makeObject($data['transition'], $class);
+        $rawTransition    = $data['transition'] ?? null;
+        $hasDirection     = is_array($rawTransition)
+            && isset($rawTransition['direction'])
+            && !in_array($rawTransition['direction'], [null, false, '', '0', 0, 0.0, []], true);
+        $this->transition = $hasDirection
+            ? Helper::makeObject($rawTransition, DirectionalTransitionType::class)
+            : Helper::makeObject($rawTransition, SimpleTransitionType::class);
     }
 }

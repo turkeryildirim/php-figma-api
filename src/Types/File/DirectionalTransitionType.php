@@ -23,8 +23,14 @@ class DirectionalTransitionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type        = Helper::makeFromEnum($data['type'], DirectionalTransitionTypeEnum::class);
-        $this->direction   = Helper::makeFromEnum($data['direction'], DirectionEnum::class);
-        $this->matchLayers = Helper::makeBoolean($data['matchLayers'], false);
+        $this->type        = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            DirectionalTransitionTypeEnum::class
+        );
+        $this->direction   = Helper::makeFromEnum(
+            Helper::asNullableString($data['direction'] ?? null),
+            DirectionEnum::class
+        );
+        $this->matchLayers = Helper::makeBoolean($data['matchLayers'] ?? null, false);
     }
 }

@@ -6,6 +6,7 @@ namespace Turker\FigmaAPI\Types\File;
 
 use Turker\FigmaAPI\Traits\FillsTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class PaintOverrideType extends AbstractType
 {
@@ -16,6 +17,6 @@ class PaintOverrideType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->inheritFillStyleId = $data['inheritFillStyleId'];
+        $this->inheritFillStyleId = Helper::asString($data['inheritFillStyleId'] ?? null);
     }
 }

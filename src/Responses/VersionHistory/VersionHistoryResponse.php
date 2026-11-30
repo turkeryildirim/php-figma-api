@@ -20,12 +20,11 @@ final class VersionHistoryResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->versions = Helper::makeArrayOfObjects($data['versions'], VersionHistoryType::class);
+        $this->versions = Helper::makeArrayOfObjects($data['versions'] ?? null, VersionHistoryType::class);
 
-        $pagination = null;
-        if (!empty($data['pagination'])) {
-            $pagination = new PaginationType($data['pagination']);
-        }
-        $this->pagination = $pagination;
+        $rawPagination    = $data['pagination'] ?? null;
+        $this->pagination = is_array($rawPagination) && $rawPagination !== []
+            ? new PaginationType($rawPagination)
+            : null;
     }
 }

@@ -13,6 +13,7 @@ use Turker\FigmaAPI\Traits\NameTrait;
 use Turker\FigmaAPI\Traits\StylesTrait;
 use Turker\FigmaAPI\Traits\ThumbnailUrlTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class FileType extends AbstractType
 {
@@ -33,8 +34,8 @@ class FileType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->role        = $data['role'] ?? null;
-        $this->version     = $data['version'] ?? null;
-        $this->mainFileKey = $data['mainFileKey'] ?? null;
+        $this->role        = Helper::asNullableString($data['role'] ?? null);
+        $this->version     = Helper::asNullableString($data['version'] ?? null);
+        $this->mainFileKey = Helper::asNullableString($data['mainFileKey'] ?? null);
     }
 }

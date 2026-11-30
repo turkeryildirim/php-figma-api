@@ -12,6 +12,6 @@ trait StrokeJoinTrait
     public readonly ?string $strokeJoin;
     final protected function __strokeJoin(array $data): void
     {
-        $this->strokeJoin = Helper::makeFromEnum($data['strokeJoin'], StrokeJoinEnum::class);
+        $this->strokeJoin = Helper::makeFromEnum(Helper::asNullableString($data['strokeJoin'] ?? null), StrokeJoinEnum::class);
     }
 }

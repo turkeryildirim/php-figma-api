@@ -11,6 +11,6 @@ trait LockedTrait
     public readonly ?bool $locked;
     final protected function __locked(array $data): void
     {
-        $this->locked = Helper::makeBoolean($data['locked'], false);
+        $this->locked = Helper::makeBoolean($data['locked'] ?? null, false);
     }
 }

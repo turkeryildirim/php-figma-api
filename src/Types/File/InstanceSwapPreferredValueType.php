@@ -16,6 +16,9 @@ class InstanceSwapPreferredValueType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type = Helper::makeFromEnum($data['type'], ComponentTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            ComponentTypeEnum::class
+        );
     }
 }

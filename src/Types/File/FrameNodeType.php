@@ -115,89 +115,89 @@ class FrameNodeType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->minWidth                = Helper::makeInteger($data['minWidth']);
-        $this->maxWidth                = Helper::makeInteger($data['maxWidth']);
-        $this->minHeight               = Helper::makeInteger($data['minHeight']);
-        $this->maxHeight               = Helper::makeInteger($data['maxHeight']) ;
-        $this->isMaskOutline           = Helper::makeBoolean($data['isMaskOutline'], false);
-        $this->clipsContent            = Helper::makeBoolean($data['clipsContent'], false);
-        $this->itemReverseZIndex       = Helper::makeBoolean($data['itemReverseZIndex'], false);
-        $this->strokesIncludedInLayout = Helper::makeBoolean($data['strokesIncludedInLayout'], false);
-        $this->paddingLeft             = Helper::makeInteger($data['paddingLeft'], 0);
-        $this->paddingRight            = Helper::makeInteger($data['paddingRight'], 0);
-        $this->paddingTop              = Helper::makeInteger($data['paddingTop'], 0);
-        $this->paddingBottom           = Helper::makeInteger($data['paddingBottom'], 0);
-        $this->horizontalPadding       = Helper::makeInteger($data['horizontalPadding'], 0);
-        $this->verticalPadding         = Helper::makeInteger($data['verticalPadding'], 0);
-        $this->itemSpacing             = Helper::makeInteger($data['itemSpacing'], 0);
-        $this->counterAxisSpacing      = Helper::makeInteger($data['counterAxisSpacing'], 0);
+        $this->minWidth                = Helper::makeInteger($data['minWidth'] ?? null);
+        $this->maxWidth                = Helper::makeInteger($data['maxWidth'] ?? null);
+        $this->minHeight               = Helper::makeInteger($data['minHeight'] ?? null);
+        $this->maxHeight               = Helper::makeInteger($data['maxHeight'] ?? null);
+        $this->isMaskOutline           = Helper::makeBoolean($data['isMaskOutline'] ?? null, false);
+        $this->clipsContent            = Helper::makeBoolean($data['clipsContent'] ?? null, false);
+        $this->itemReverseZIndex       = Helper::makeBoolean($data['itemReverseZIndex'] ?? null, false);
+        $this->strokesIncludedInLayout = Helper::makeBoolean($data['strokesIncludedInLayout'] ?? null, false);
+        $this->paddingLeft             = Helper::makeInteger($data['paddingLeft'] ?? null, 0);
+        $this->paddingRight            = Helper::makeInteger($data['paddingRight'] ?? null, 0);
+        $this->paddingTop              = Helper::makeInteger($data['paddingTop'] ?? null, 0);
+        $this->paddingBottom           = Helper::makeInteger($data['paddingBottom'] ?? null, 0);
+        $this->horizontalPadding       = Helper::makeInteger($data['horizontalPadding'] ?? null, 0);
+        $this->verticalPadding         = Helper::makeInteger($data['verticalPadding'] ?? null, 0);
+        $this->itemSpacing             = Helper::makeInteger($data['itemSpacing'] ?? null, 0);
+        $this->counterAxisSpacing      = Helper::makeInteger($data['counterAxisSpacing'] ?? null, 0);
 
         $this->overflowDirection       = Helper::makeFromEnum(
-            $data['overflowDirection'],
+            Helper::asNullableString($data['overflowDirection'] ?? null),
             OverflowDirectionEnum::class,
             OverflowDirectionEnum::NONE->value
         );
         $this->position                = Helper::makeFromEnum(
-            $data['position'],
+            Helper::asNullableString($data['position'] ?? null),
             PositionEnum::class,
             PositionEnum::AUTO->value
         );
         $this->counterAxisAlignContent = Helper::makeFromEnum(
-            $data['counterAxisAlignContent'],
+            Helper::asNullableString($data['counterAxisAlignContent'] ?? null),
             AxisAlignModeEnum::class,
             AxisAlignModeEnum::AUTO->value
         );
         $this->primaryAxisAlignItems   = Helper::makeFromEnum(
-            $data['primaryAxisAlignItems'],
+            Helper::asNullableString($data['primaryAxisAlignItems'] ?? null),
             AxisAlignModeEnum::class,
             AxisAlignModeEnum::MIN->value
         );
         $this->counterAxisAlignItems   = Helper::makeFromEnum(
-            $data['counterAxisAlignItems'],
+            Helper::asNullableString($data['counterAxisAlignItems'] ?? null),
             AxisAlignModeEnum::class,
             AxisAlignModeEnum::MIN->value
         );
         $this->layoutMode              = Helper::makeFromEnum(
-            $data['layoutMode'],
+            Helper::asNullableString($data['layoutMode'] ?? null),
             LayoutModeEnum::class,
             LayoutModeEnum::NONE->value
         );
         $this->primaryAxisSizingMode   = Helper::makeFromEnum(
-            $data['primaryAxisSizingMode'],
+            Helper::asNullableString($data['primaryAxisSizingMode'] ?? null),
             AxisSizingModeEnum::class,
             AxisSizingModeEnum::AUTO->value
         );
         $this->counterAxisSizingMode   = Helper::makeFromEnum(
-            $data['counterAxisSizingMode'],
+            Helper::asNullableString($data['counterAxisSizingMode'] ?? null),
             AxisSizingModeEnum::class,
             AxisSizingModeEnum::AUTO->value
         );
         $this->maskType                = Helper::makeFromEnum(
-            $data['maskType'],
+            Helper::asNullableString($data['maskType'] ?? null),
             MaskTypeEnum::class
         );
         $this->layoutSizingHorizontal  = Helper::makeFromEnum(
-            $data['layoutSizingHorizontal'],
+            Helper::asNullableString($data['layoutSizingHorizontal'] ?? null),
             LayoutSizingEnum::class
         );
         $this->layoutSizingVertical    = Helper::makeFromEnum(
-            $data['layoutSizingVertical'],
+            Helper::asNullableString($data['layoutSizingVertical'] ?? null),
             LayoutSizingEnum::class
         );
         $this->layoutWrap              = Helper::makeFromEnum(
-            $data['layoutWrap'],
+            Helper::asNullableString($data['layoutWrap'] ?? null),
             LayoutWrapEnum::class
         );
         $this->targetAspectRatio       = Helper::makeObject(
-            $data['targetAspectRatio'],
+            $data['targetAspectRatio'] ?? null,
             VectorType::class
         );
         $this->interactions            = Helper::makeArrayOfObjects(
-            $data['interactions'],
+            $data['interactions'] ?? null,
             InteractionType::class
         );
         $this->layoutGrids             = Helper::makeArrayOfObjects(
-            $data['layoutGrids'],
+            $data['layoutGrids'] ?? null,
             LayoutGridType::class
         );
     }

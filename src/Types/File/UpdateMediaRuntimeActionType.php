@@ -22,8 +22,11 @@ class UpdateMediaRuntimeActionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->mediaAction  = Helper::makeFromEnum($data['mediaAction'], MediaActionTypeEnum::class);
-        $this->amountToSkip = Helper::makeInteger($data['amountToSkip']);
-        $this->newTimestamp = Helper::makeInteger($data['newTimestamp']);
+        $this->mediaAction  = Helper::makeFromEnum(
+            Helper::asNullableString($data['mediaAction'] ?? null),
+            MediaActionTypeEnum::class
+        );
+        $this->amountToSkip = Helper::makeInteger($data['amountToSkip'] ?? null);
+        $this->newTimestamp = Helper::makeInteger($data['newTimestamp'] ?? null);
     }
 }

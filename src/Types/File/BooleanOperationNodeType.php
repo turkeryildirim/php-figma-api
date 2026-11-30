@@ -18,7 +18,7 @@ class BooleanOperationNodeType extends VectorNodeType
     {
         parent::__construct($data);
         $this->booleanOperation = Helper::makeFromEnum(
-            $data['booleanOperation'],
+            Helper::asNullableString($data['booleanOperation'] ?? null),
             OperationTypeEnum::class
         );
     }

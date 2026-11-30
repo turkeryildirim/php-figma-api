@@ -60,6 +60,9 @@ class ShapeNodeType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->shapeType = Helper::makeFromEnum($data['shapeType'], ShapeTypeEnum::class);
+        $this->shapeType = Helper::makeFromEnum(
+            Helper::asNullableString($data['shapeType'] ?? null),
+            ShapeTypeEnum::class
+        );
     }
 }

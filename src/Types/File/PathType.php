@@ -15,8 +15,8 @@ class PathType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->path        = $data['path'];
-        $this->windingRule = $data['windingRule'] ?? null;
-        $this->overrideID  = Helper::makeInteger($data['overrideID']);
+        $this->path        = Helper::asString($data['path'] ?? null);
+        $this->windingRule = Helper::asNullableString($data['windingRule'] ?? null);
+        $this->overrideID  = Helper::makeInteger($data['overrideID'] ?? null);
     }
 }

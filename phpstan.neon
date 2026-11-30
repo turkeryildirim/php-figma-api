@@ -1,13 +1,21 @@
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
 parameters:
-	level: 8
-	paths:
-		- src
-	ignoreErrors:
-		-
-			identifier: property.uninitializedReadonly
-		-
-			identifier: property.readOnlyAssignNotInConstructor
-		-
-			identifier: missingType.iterableValue
-		-
-			identifier: match.unhandled
+    phpVersion:
+        min: 80100
+        max: 80599
+    level: max
+    paths:
+        - src
+    ignoreErrors:
+        -
+            identifier: property.uninitializedReadonly
+        -
+            identifier: property.readOnlyAssignNotInConstructor
+        -
+            identifier: missingType.iterableValue
+        -
+            identifier: match.unhandled

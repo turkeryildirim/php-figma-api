@@ -15,8 +15,8 @@ class EasingFunctionSpringType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->mass      = Helper::makeInteger($data['mass']);
-        $this->stiffness = Helper::makeInteger($data['stiffness']);
-        $this->damping   = Helper::makeInteger($data['damping']);
+        $this->mass      = Helper::makeInteger($data['mass'] ?? null);
+        $this->stiffness = Helper::makeInteger($data['stiffness'] ?? null);
+        $this->damping   = Helper::makeInteger($data['damping'] ?? null);
     }
 }

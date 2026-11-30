@@ -16,8 +16,8 @@ final class ComponentSetResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->status = Helper::makeInteger($data['status']);
-        $this->error  = Helper::makeBoolean($data['error']);
-        $this->meta   = Helper::makeObject($data['meta'], ComponentSetType::class);
+        $this->status = Helper::makeInteger($data['status'] ?? null);
+        $this->error  = Helper::makeBoolean($data['error'] ?? null);
+        $this->meta   = Helper::makeObject($data['meta'] ?? null, ComponentSetType::class);
     }
 }

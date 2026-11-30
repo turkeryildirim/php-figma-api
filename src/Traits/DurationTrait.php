@@ -11,6 +11,6 @@ trait DurationTrait
     public readonly int|float|null $duration;
     final protected function __duration(array $data): void
     {
-        $this->duration = Helper::makeInteger($data['duration']);
+        $this->duration = Helper::makeInteger($data['duration'] ?? null);
     }
 }

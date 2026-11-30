@@ -27,6 +27,7 @@ use Turker\FigmaAPI\Types\File\TableNodeType;
 use Turker\FigmaAPI\Types\File\TextNodeType;
 use Turker\FigmaAPI\Types\File\VectorNodeType;
 use Turker\FigmaAPI\Types\File\WashiTapeNodeType;
+use Turker\FigmaAPI\Util\Helper;
 
 trait ChildrenTrait
 {
@@ -36,10 +37,12 @@ trait ChildrenTrait
     public readonly ?array $children;
     final protected function __children(array $data): void
     {
-        $children = null;
-        if (!empty($data['children']) && is_array($data['children'])) {
-            foreach ($data['children'] as $value) {
-                $children[] = $this->match($value);
+        $children    = null;
+        $rawChildren = $data['children'] ?? null;
+        if (is_array($rawChildren) && $rawChildren !== []) {
+            $children = [];
+            foreach ($rawChildren as $value) {
+                $children[] = $this->match(Helper::asArray($value));
             }
         }
         $this->children = $children;
@@ -69,7 +72,7 @@ trait ChildrenTrait
         CanvasNodeType|
         VectorNodeType
     {
-        return match ($data['type']) {
+        return match ($data['type'] ?? null) {
             'DOCUMENT' =>  new DocumentNodeType($data),
             'FRAME' => new FrameNodeType($data),
             'SECTION' => new SectionNodeType($data),

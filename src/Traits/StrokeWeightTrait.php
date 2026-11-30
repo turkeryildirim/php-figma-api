@@ -11,6 +11,6 @@ trait StrokeWeightTrait
     public readonly int|float|null $strokeWeight;
     final protected function __strokeWeight(array $data): void
     {
-        $this->strokeWeight = Helper::makeInteger($data['strokeWeight']);
+        $this->strokeWeight = Helper::makeInteger($data['strokeWeight'] ?? null);
     }
 }

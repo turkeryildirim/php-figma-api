@@ -16,9 +16,9 @@ class StrokeWeightsType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->top    = Helper::makeInteger($data['top']);
-        $this->right  = Helper::makeInteger($data['right']);
-        $this->bottom = Helper::makeInteger($data['bottom']);
-        $this->left   = Helper::makeInteger($data['left']);
+        $this->top    = Helper::makeInteger($data['top'] ?? null);
+        $this->right  = Helper::makeInteger($data['right'] ?? null);
+        $this->bottom = Helper::makeInteger($data['bottom'] ?? null);
+        $this->left   = Helper::makeInteger($data['left'] ?? null);
     }
 }

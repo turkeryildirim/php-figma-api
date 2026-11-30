@@ -76,11 +76,14 @@ final class FilesEndpoint extends BaseEndpoint
             'version' => $version
         ];
         $data   = $this->client->get('images/' . $key, $params);
-        return FileImagesResponse::build($data['images']);
+        $images = $data['images'] ?? null;
+        return FileImagesResponse::build(is_array($images) ? $images : []);
     }
     public function fetchImageFills(string $key): FileImagesResponse
     {
-        $data = $this->client->get('files/' . $key . '/images');
-        return FileImagesResponse::build($data['meta']['images']);
+        $data   = $this->client->get('files/' . $key . '/images');
+        $meta   = $data['meta'] ?? null;
+        $images = is_array($meta) ? ($meta['images'] ?? null) : null;
+        return FileImagesResponse::build(is_array($images) ? $images : []);
     }
 }

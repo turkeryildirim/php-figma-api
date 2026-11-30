@@ -17,6 +17,6 @@ final class GetCommentsResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->comments = Helper::makeArrayOfObjects($data['comments'], CommentType::class);
+        $this->comments = Helper::makeArrayOfObjects($data['comments'] ?? null, CommentType::class);
     }
 }

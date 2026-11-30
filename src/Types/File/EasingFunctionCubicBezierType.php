@@ -16,9 +16,9 @@ class EasingFunctionCubicBezierType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->x1 = Helper::makeInteger($data['x1']);
-        $this->x2 = Helper::makeInteger($data['x2']);
-        $this->y1 = Helper::makeInteger($data['y1']);
-        $this->y2 = Helper::makeInteger($data['y2']);
+        $this->x1 = Helper::makeInteger($data['x1'] ?? null);
+        $this->x2 = Helper::makeInteger($data['x2'] ?? null);
+        $this->y1 = Helper::makeInteger($data['y1'] ?? null);
+        $this->y2 = Helper::makeInteger($data['y2'] ?? null);
     }
 }

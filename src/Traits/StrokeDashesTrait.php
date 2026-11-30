@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Turker\FigmaAPI\Traits;
 
+use Turker\FigmaAPI\Util\Helper;
+
 trait StrokeDashesTrait
 {
     /**
@@ -12,6 +14,16 @@ trait StrokeDashesTrait
     public readonly ?array $strokeDashes;
     final protected function __strokeDashes(array $data): void
     {
-        $this->strokeDashes = $data['strokeDashes'] ?? null;
+        $raw = Helper::asNullableArray($data['strokeDashes'] ?? null);
+        if ($raw === null) {
+            $this->strokeDashes = null;
+            return;
+        }
+
+        $dashes = [];
+        foreach ($raw as $dash) {
+            $dashes[] = Helper::asNumber($dash);
+        }
+        $this->strokeDashes = $dashes;
     }
 }

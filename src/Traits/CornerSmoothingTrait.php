@@ -11,6 +11,6 @@ trait CornerSmoothingTrait
     public readonly int|float|null $cornerSmoothing;
     final protected function __cornerSmoothing(array $data): void
     {
-        $this->cornerSmoothing = Helper::makeInteger($data['cornerSmoothing'], 0);
+        $this->cornerSmoothing = Helper::makeInteger($data['cornerSmoothing'] ?? null, 0);
     }
 }

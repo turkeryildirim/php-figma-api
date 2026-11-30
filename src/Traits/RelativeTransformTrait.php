@@ -11,7 +11,9 @@ trait RelativeTransformTrait
     public readonly ?array $relativeTransform;
     final protected function __relativeTransform(array $data): void
     {
-        $this->relativeTransform = !empty($data['relativeTransform']) ?
-            Helper::toArrayMatrix($data['relativeTransform']) : null;
+        $raw = $data['relativeTransform'] ?? null;
+        $this->relativeTransform = !in_array($raw, [null, false, '', '0', 0, 0.0, []], true)
+            ? Helper::toArrayMatrix(Helper::asString($raw))
+            : null;
     }
 }

@@ -25,7 +25,7 @@ Official Figma REST API docs: <https://developers.figma.com/docs/rest-api/>
 | `setApiKey(string $apiKey)` / `getApiKey()` | `HttpClient` / `string` | Sets `X-Figma-Token` header |
 | `setBaseUrl(string $baseUrl)` / `getBaseUrl()` | `HttpClient` / `string` | Default: `'https://api.figma.com/v1/'`; `setBaseUrl()` trims trailing `/` |
 | `getHeader()` / `setHeader(array $header)` / `addHeader(array $header)` | `array` / `HttpClient` | Manages request headers |
-| `get(string $endpoint, array $queryParams = [])` | `mixed` | Cached for 300s under `md5($this->buildUrl($endpoint, $queryParams))` |
+| `get(string $endpoint, array $queryParams = [])` | `array` | Cached for 300s under `md5($this->buildUrl($endpoint, $queryParams))` |
 | `post(string $endpoint, mixed $body)` | `array` | JSON-encodes non-empty `$body` |
 | `put(string $endpoint, mixed $body)` | `array` | JSON-encodes non-empty `$body` |
 | `delete(string $endpoint, array $queryParams = [])` | `array` | Sends DELETE with optional query params |

@@ -12,7 +12,7 @@ trait StyleTypeTrait
     public readonly ?string $styleType;
     final protected function __styleType(array $data): void
     {
-        $styleType       = $data['style_type'] ?? $data['styleType'] ?? null;
+        $styleType       = Helper::asNullableString($data['style_type'] ?? $data['styleType'] ?? null);
         $this->styleType = Helper::makeFromEnum($styleType, StyleTypeEnum::class);
     }
 }

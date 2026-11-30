@@ -23,8 +23,11 @@ class ComponentPropertyDefinitionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type           = Helper::makeFromEnum($data['type'], ComponentPropertyTypeEnum::class);
-        $this->defaultValue   = $data['defaultValue'];
-        $this->variantOptions = $data['variantOptions'] ?? null;
+        $this->type           = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            ComponentPropertyTypeEnum::class
+        );
+        $this->defaultValue   = Helper::asNullableString($data['defaultValue'] ?? null);
+        $this->variantOptions = Helper::asNullableStringArray($data['variantOptions'] ?? null);
     }
 }

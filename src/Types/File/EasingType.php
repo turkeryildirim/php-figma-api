@@ -16,15 +16,18 @@ class EasingType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->type = Helper::makeFromEnum($data['type'], EasingTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            EasingTypeEnum::class
+        );
 
         $this->easingFunctionCubicBezier = Helper::makeObject(
-            $data['easingFunctionCubicBezier'],
+            $data['easingFunctionCubicBezier'] ?? null,
             EasingFunctionCubicBezierType::class
         );
 
         $this->easingFunctionSpring = Helper::makeObject(
-            $data['easingFunctionSpring'],
+            $data['easingFunctionSpring'] ?? null,
             EasingFunctionSpringType::class
         );
     }

@@ -26,12 +26,15 @@ class InstanceNodeType extends FrameNodeType
     public function __construct(array $data)
     {
         parent::__construct($data);
-        $this->componentId       = $data['componentId'];
-        $this->isExposedInstance = Helper::makeBoolean($data['isExposedInstance'], false);
-        $this->exposedInstances  = $data['exposedInstances'] ?? null;
+        $this->componentId       = Helper::asString($data['componentId'] ?? null);
+        $this->isExposedInstance = Helper::makeBoolean($data['isExposedInstance'] ?? null, false);
+        $this->exposedInstances  = Helper::asNullableStringArray($data['exposedInstances'] ?? null);
 
-        $this->componentProperties = Helper::makeArrayOfObjects($data['componentProperties'], ComponentPropertyType::class);
+        $this->componentProperties = Helper::makeArrayOfObjects(
+            $data['componentProperties'] ?? null,
+            ComponentPropertyType::class
+        );
 
-        $this->overrides = Helper::makeArrayOfObjects($data['overrides'], OverridesType::class);
+        $this->overrides = Helper::makeArrayOfObjects($data['overrides'] ?? null, OverridesType::class);
     }
 }

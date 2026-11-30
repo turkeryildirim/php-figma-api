@@ -18,6 +18,9 @@ class MeasurementStartEndType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->side = Helper::makeFromEnum($data['side'], DirectionEnum::class);
+        $this->side = Helper::makeFromEnum(
+            Helper::asNullableString($data['side'] ?? null),
+            DirectionEnum::class
+        );
     }
 }

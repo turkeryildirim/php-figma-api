@@ -27,7 +27,7 @@ final class CommentsEndpoint extends BaseEndpoint
     public function fetchReactions(string $fileKey, string $commentId, ?string $cursor = null): GetReactionsResponse
     {
         $params = [];
-        if (!empty($cursor)) {
+        if ($cursor !== null && $cursor !== '') {
             $params['cursor'] = $cursor;
         }
         $data = $this->client->get(

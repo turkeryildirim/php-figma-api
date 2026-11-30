@@ -12,6 +12,6 @@ trait StrokeCapTrait
     public readonly ?string $strokeCap;
     final protected function __strokeCap(array $data): void
     {
-        $this->strokeCap = Helper::makeFromEnum($data['strokeCap'], StrokeCapEnum::class);
+        $this->strokeCap = Helper::makeFromEnum(Helper::asNullableString($data['strokeCap'] ?? null), StrokeCapEnum::class);
     }
 }

@@ -14,12 +14,12 @@ class LayoutConstraintType extends AbstractType
     public function __construct(array $data)
     {
         $this->vertical = Helper::makeFromEnum(
-            $data['vertical'],
+            Helper::asNullableString($data['vertical'] ?? null),
             LayoutConstraintVerticalEnum::class
         );
 
         $this->horizontal = Helper::makeFromEnum(
-            $data['horizontal'],
+            Helper::asNullableString($data['horizontal'] ?? null),
             LayoutConstraintHorizontalEnum::class
         );
     }

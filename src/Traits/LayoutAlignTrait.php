@@ -12,6 +12,6 @@ trait LayoutAlignTrait
     public readonly ?string $layoutAlign;
     final protected function __layoutAlign(array $data): void
     {
-        $this->layoutAlign = Helper::makeFromEnum($data['layoutAlign'], LayoutAlignEnum::class);
+        $this->layoutAlign = Helper::makeFromEnum(Helper::asNullableString($data['layoutAlign'] ?? null), LayoutAlignEnum::class);
     }
 }

@@ -33,7 +33,8 @@ When developing or reviewing code in this repository, apply these skills (and pa
 - **PHP**: `>=8.1` (`declare(strict_types=1);` in source and test files, except `src/Responses/BaseResponse.php`)
 - **Base URL**: `https://api.figma.com/v1/`
 - **Auth**: Personal Access Token sent in HTTP header `X-Figma-Token`
-- **Runtime Dependencies**: `guzzlehttp/guzzle` (`^7.9`), `monolog/monolog` (`^3.8`), `psr/simple-cache` (`^3.0`)
+- **Runtime Dependencies**: `guzzlehttp/guzzle`, `monolog/monolog`, `psr/simple-cache` (see `composer.json` for version constraints)
+- **Dev Tooling**: `phpunit/phpunit`, `phpstan/phpstan`, `phpstan/phpstan-phpunit`, `phpstan/phpstan-strict-rules`, `squizlabs/php_codesniffer`, `friendsofphp/php-cs-fixer`, `turkeryildirim/phpunit-json-coverage-report`
 - **Vendor directory**: `vendor/` is gitignored; run `composer install` before running PHPUnit, PHPStan, or PHPCS.
 
 ## 4. Coding Standards & Static Analysis
@@ -46,8 +47,8 @@ All edits in `src/` and `tests/` must conform to:
    - `PSR12`
    - `Generic.WhiteSpace.DisallowTabIndent`
    - `Generic.Arrays.DisallowLongArraySyntax` (always use `[]`, never `array()`)
-   - `Generic.Formatting.MultipleStatementAlignment` (`maxPadding = 20`, enforced as **error** — align consecutive `=` assignments within 20 spaces)
-3. **`phpstan.neon`** (level `8`, applied to `src`):
+   - `Generic.Formatting.MultipleStatementAlignment` (`maxPadding = 20`, `<type>error</type>` — align consecutive `=` assignments within 20 spaces)
+3. **`phpstan.neon`** (`level: max`, `phpVersion: 80100..80599`, applied to `src`, with `phpstan-phpunit` and `phpstan-strict-rules` included):
    - Ignored error identifiers:
      - `property.uninitializedReadonly` (traits initialize `public readonly` properties inside `__<traitName>()` via `AbstractType::runTraitMethods()`)
      - `property.readOnlyAssignNotInConstructor`
@@ -60,7 +61,7 @@ All edits in `src/` and `tests/` must conform to:
 - **camelCase properties**: Figma API payloads mix `snake_case` and `camelCase`. All DTO and Response properties use `camelCase` (exception: `FileKeyTrait::$filekey`).
 - **Empty strings become `null`**: `HttpClient::setEmptyStringToNull()` recursively converts `""` to `null` in decoded JSON responses before passing data to responses.
 - **Missing/empty fields become `null`**: DTO constructors and traits assign `null` when a field is absent or empty.
-- **Typed casting**: Use `Helper::makeInteger()`, `Helper::makeBoolean()`, `Helper::makeObject()`, `Helper::makeArrayOfObjects()`, and `Helper::makeFromEnum()` instead of manual casting. `Helper::makeFromEnum()` returns `?string` (the backed enum's string `value`), not an Enum object instance.
+- **Typed casting & validation**: Use `Helper::makeInteger()`, `Helper::makeBoolean()`, `Helper::makeObject()`, `Helper::makeArrayOfObjects()`, `Helper::makeFromEnum()`, and the strict `TypeError`-throwing extractors (`Helper::asString()`, `asNullableString()`, `asNumber()`, `asNullableNumber()`, `asNullableScalar()`, `asArray()`, `asNullableArray()`, `asNullableStringArray()`, `asNullableNumberArray()`). `Helper::makeFromEnum()` returns `?string` (the backed enum's string `value`), not an Enum object instance.
 
 ### 5.2 Endpoints (`src/Endpoints/`)
 - Concrete endpoints are `final class <Name>Endpoint extends BaseEndpoint`.
@@ -83,7 +84,7 @@ All edits in `src/` and `tests/` must conform to:
 ### 5.5 Enums (`src/Enums/`)
 - All enums are string-backed (`enum <Name>Enum: string`) and use `Turker\FigmaAPI\Traits\EnumArrayTrait`.
 - `EnumArrayTrait` provides `names()`, `values()`, `asArray()`, `hasValue(mixed $value)`, and `hasName(string $name)`.
-- `Helper::makeFromEnum(?string $data, string $class, ?string $default = null): ?string` validates via `$class::hasValue($data)` and returns `$value->value` or `$default`.
+- `Helper::makeFromEnum(?string $data, string $class, ?string $default = null): ?string` validates via `is_subclass_of($class, BackedEnum::class)` and `$class::tryFrom($data)` and returns the string value or `$default`.
 
 ## 6. Testing & Coverage Rules
 
@@ -94,11 +95,12 @@ All edits in `src/` and `tests/` must conform to:
 - **Coverage target**:
   - Aim for **100% line coverage** per file.
   - **Pragmatic boundary**: Do **not** write excessive fixture code (dozens or hundreds of lines) solely to cover 3–5 lines. When uncovered lines originate from core PHP behavior, external libraries, or non-unit-testable paths, **>85% line coverage** is acceptable.
-- **Test Harness (`tests/AbstractBaseTestCase.php`)**:
+- **Test Harness (`tests/AbstractBaseTestCase.php` & `phpunit.xml`)**:
   - Extend `Turker\FigmaAPI\Tests\AbstractBaseTestCase`.
-  - `setUp()` creates a `GuzzleHttp\Handler\MockHandler`, mocks `LoggerInterface` and `CacheInterface`, initializes `$this->httpClient` with API key `'test'`, and injects the mock via `$this->httpClient->__injectTestHandler($this->mock)`.
+  - `setUp()` creates a `GuzzleHttp\Handler\MockHandler`, stubs `LoggerInterface` and `CacheInterface` (`createStub()`), initializes `$this->httpClient` with API key `'test'`, and injects the mock via `$this->httpClient->__injectTestHandler($this->mock)`.
   - Use `$this->successResponse(string $jsonBody)` or `$this->errorResponse(int $status = 500)` before calling endpoint methods.
-  - Because `CacheInterface` is mocked in `AbstractBaseTestCase`, `get()` returns `null` so GET caching does not interfere across mocked calls unless explicitly tested.
+  - Because `CacheInterface` is stubbed in `AbstractBaseTestCase`, `get()` returns `null` so GET caching does not interfere across mocked calls unless explicitly tested.
+  - `phpunit.xml` runs tests in random order with strict failure flags (`failOnDeprecation`, `failOnPhpunitDeprecation`, `failOnNotice`, `failOnWarning`, `failOnRisky`) and registers `Turker\PHPUnitCoverageReporter\JsonReporterExtension` (`build/coverage.json`).
 
 ## 7. Recipe: Adding a New Endpoint & Response
 

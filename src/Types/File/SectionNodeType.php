@@ -34,6 +34,6 @@ class SectionNodeType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->sectionContentsHidden = Helper::makeBoolean($data['sectionContentsHidden'], false);
+        $this->sectionContentsHidden = Helper::makeBoolean($data['sectionContentsHidden'] ?? null, false);
     }
 }

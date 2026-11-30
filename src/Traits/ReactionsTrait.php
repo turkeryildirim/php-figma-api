@@ -15,6 +15,6 @@ trait ReactionsTrait
     public readonly ?array $reactions;
     final protected function __reactions(array $data): void
     {
-        $this->reactions = Helper::makeArrayOfObjects($data['reactions'], ReactionType::class);
+        $this->reactions = Helper::makeArrayOfObjects($data['reactions'] ?? null, ReactionType::class);
     }
 }

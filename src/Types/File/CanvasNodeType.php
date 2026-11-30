@@ -35,18 +35,18 @@ class CanvasNodeType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->prototypeStartNodeID = $data['prototypeStartNodeID'] ?? null;
+        $this->prototypeStartNodeID = Helper::asNullableString($data['prototypeStartNodeID'] ?? null);
 
         $this->flowStartingPoints = Helper::makeObject(
-            $data['flowStartingPoints'],
+            $data['flowStartingPoints'] ?? null,
             FlowStartingPointsType::class
         );
 
         $this->prototypeDevice = Helper::makeObject(
-            $data['prototypeDevice'],
+            $data['prototypeDevice'] ?? null,
             PrototypeDeviceType::class
         );
 
-        $this->measurements = Helper::makeArrayOfObjects($data['measurements'], MeasurementType::class);
+        $this->measurements = Helper::makeArrayOfObjects($data['measurements'] ?? null, MeasurementType::class);
     }
 }

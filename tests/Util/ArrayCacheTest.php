@@ -91,7 +91,6 @@ final class ArrayCacheTest extends AbstractBaseTestCase
 
         $reflection = new ReflectionClass($this->cache);
         $property   = $reflection->getProperty('cache');
-        $property->setAccessible(true);
 
         $cache = $property->getValue($this->cache);
         $this->assertArrayHasKey('key3', $cache);
@@ -106,7 +105,6 @@ final class ArrayCacheTest extends AbstractBaseTestCase
 
         $reflection = new ReflectionClass($this->cache);
         $property   = $reflection->getProperty('cache');
-        $property->setAccessible(true);
 
         $cache = $property->getValue($this->cache);
 

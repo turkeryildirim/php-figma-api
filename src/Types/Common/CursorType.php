@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turker\FigmaAPI\Types\Common;
 
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class CursorType extends AbstractType
 {
@@ -13,7 +14,7 @@ class CursorType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->before = $data['before'] ?? null;
-        $this->after  = $data['after'] ?? null;
+        $this->before = Helper::asNullableScalar($data['before'] ?? null);
+        $this->after  = Helper::asNullableScalar($data['after'] ?? null);
     }
 }

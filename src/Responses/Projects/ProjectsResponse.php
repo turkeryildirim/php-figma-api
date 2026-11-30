@@ -18,7 +18,7 @@ final class ProjectsResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->name     = $data['name'];
-        $this->projects = Helper::makeArrayOfObjects($data['projects'], ProjectType::class);
+        $this->name     = Helper::asString($data['name'] ?? null);
+        $this->projects = Helper::makeArrayOfObjects($data['projects'] ?? null, ProjectType::class);
     }
 }

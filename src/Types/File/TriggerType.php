@@ -24,12 +24,18 @@ class TriggerType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->type              = Helper::makeFromEnum($data['type'], TriggerTypeEnum::class);
-        $this->device            = Helper::makeFromEnum($data['device'], DeviceTypeEnum::class);
-        $this->timeout           = Helper::makeInteger($data['timeout']);
-        $this->delay             = Helper::makeInteger($data['delay']);
-        $this->deprecatedVersion = Helper::makeBoolean($data['deprecatedVersion'], false);
-        $this->mediaHitTime      = Helper::makeInteger($data['mediaHitTime']);
-        $this->keyCodes          = $data['keyCodes'] ?? null;
+        $this->type              = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            TriggerTypeEnum::class
+        );
+        $this->device            = Helper::makeFromEnum(
+            Helper::asNullableString($data['device'] ?? null),
+            DeviceTypeEnum::class
+        );
+        $this->timeout           = Helper::makeInteger($data['timeout'] ?? null);
+        $this->delay             = Helper::makeInteger($data['delay'] ?? null);
+        $this->deprecatedVersion = Helper::makeBoolean($data['deprecatedVersion'] ?? null, false);
+        $this->mediaHitTime      = Helper::makeInteger($data['mediaHitTime'] ?? null);
+        $this->keyCodes          = Helper::asNullableNumberArray($data['keyCodes'] ?? null);
     }
 }
