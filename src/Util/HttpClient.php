@@ -320,7 +320,10 @@ final class HttpClient
     {
         $base = rtrim($this->getBaseUrl(), '/');
         $path = ltrim($endpoint, '/');
-        $url  = $path === '' ? $base . '/' : $base . '/' . $path;
+        if (preg_match('#^v\d+/#', $path) === 1 && preg_match('#/v\d+$#', $base) === 1) {
+            $base = substr($base, 0, (int) strrpos($base, '/'));
+        }
+        $url = $path === '' ? $base . '/' : $base . '/' . $path;
         if ($queryParams !== []) {
             $url .= Helper::toHttpQuery($queryParams);
         }

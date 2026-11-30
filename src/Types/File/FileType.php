@@ -29,6 +29,7 @@ class FileType extends AbstractType
     public readonly ?string $role;
     public readonly ?string $version;
     public readonly ?string $mainFileKey;
+    public readonly ?string $editorType;
 
     public function __construct(array $data)
     {
@@ -37,5 +38,6 @@ class FileType extends AbstractType
         $this->role        = Helper::asNullableString($data['role'] ?? null);
         $this->version     = Helper::asNullableString($data['version'] ?? null);
         $this->mainFileKey = Helper::asNullableString($data['mainFileKey'] ?? null);
+        $this->editorType  = Helper::asNullableString($data['editorType'] ?? null);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Turker\FigmaAPI\Endpoints;
 
+use Turker\FigmaAPI\Responses\Files\DuplicateFileResponse;
 use Turker\FigmaAPI\Responses\Files\FileImagesResponse;
 use Turker\FigmaAPI\Responses\Files\FileMetaResponse;
 use Turker\FigmaAPI\Responses\Files\FileNodesResponse;
@@ -75,15 +76,25 @@ final class FilesEndpoint extends BaseEndpoint
     public function fetchImages(
         string $key,
         string|array $ids,
-        ?string $scale = null,
+        int|float|string|null $scale = null,
         ?string $format = null,
         ?string $version = null,
         bool $useAbsoluteBounds = false,
+        ?bool $svgOutlineText = null,
+        ?bool $svgIncludeId = null,
+        ?bool $svgIncludeNodeId = null,
+        ?bool $svgSimplifyStroke = null,
+        ?bool $contentsOnly = null,
     ): FileImagesResponse {
         $params = $this->filterParams([
             'ids' => is_array($ids) ? implode(',', $ids) : $ids,
             'scale' => $scale,
             'format' => $format,
+            'svg_outline_text' => $svgOutlineText,
+            'svg_include_id' => $svgIncludeId,
+            'svg_include_node_id' => $svgIncludeNodeId,
+            'svg_simplify_stroke' => $svgSimplifyStroke,
+            'contents_only' => $contentsOnly,
             'use_absolute_bounds' => $useAbsoluteBounds,
             'version' => $version,
         ]);
@@ -98,5 +109,11 @@ final class FilesEndpoint extends BaseEndpoint
         $meta   = $data['meta'] ?? null;
         $images = is_array($meta) ? ($meta['images'] ?? null) : null;
         return FileImagesResponse::build(is_array($images) ? $images : []);
+    }
+
+    public function duplicateFile(string $fileKey, string $folderId): DuplicateFileResponse
+    {
+        $data = $this->client->post('files/' . $fileKey . '/duplicate', ['folder_id' => $folderId]);
+        return DuplicateFileResponse::build($data);
     }
 }

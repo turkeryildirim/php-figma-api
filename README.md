@@ -1,31 +1,32 @@
 # PHP Library for Figma Rest API
 
-A PHP library for Figma's REST API covering core design file, component, style, project, user, version history, comment, and reaction endpoints.
+A PHP library for Figma's REST API covering files, teams, folders, components, styles, users, version history, comments, reactions, webhooks, variables, dev resources, library analytics, activity logs, developer logs, AI usage, payments, and oEmbed endpoints.
 
 ## Description
 
-This library was developed for the Figma REST API, focusing on the core endpoints accessible across standard Figma plans. Enterprise-only or specialized endpoints are excluded.
+This library provides typed PHP endpoints, response models, and DTOs (`>= 8.1`) for the Figma REST API.
 
-Due to inconsistencies in property naming across various Figma API endpoints (e.g., `style_type` and `styleType`), all naming conventions used within this library are standardized to `camelCase`.
+Due to inconsistencies in property naming across various Figma API endpoints (e.g., `style_type` and `styleType`), property names used across response objects and DTOs in this library are standardized to `camelCase`.
 
 ## Supported API endpoints
-* Comments
-* Reactions
-* Components
-* Component Sets
-* Files
-* Projects
+* Files (including node rendering, image fills, metadata, and file duplication)
+* Teams (create, fetch, and invite members)
+* Folders v1/v2 (replaces deprecated Projects endpoints)
+* Version History
+* Comments & Reactions
+* Users (`me`)
+* Components & Component Sets
 * Styles
-* Users
-* Version history
-
-## Disregarded API endpoints
-* Webhooks
-* Activity logs
+* Webhooks v2
+* Activity Logs
+* Developer Logs
+* AI Usage
 * Payments
-* Variables
-* Dev resources
-* Library analytics
+* Variables (local, published, and bulk mutations)
+* Dev Resources
+* Library Analytics
+* oEmbed
+* Projects *(deprecated — kept for `ProjectsEndpoint` compatibility; use `FoldersEndpoint` instead)*
 
 ## Installation
 
@@ -64,6 +65,8 @@ If you are upgrading an existing integration from `1.x`, review the following be
 * **`PaintType::$filters` type changed**: Changed from `ImageFiltersType[]|null` (`?array`) to `?ImageFiltersType` to match the Figma REST API object schema.
 * **Map keys preserved (`preserveKeys: true`)**: `FileNodesResponse::$nodes`, `StylesTrait::$styles`, `ComponentNodeType::$componentPropertyDefinitions`, and `InstanceNodeType::$componentProperties` now preserve the Figma node ID, style ID, or property name keys instead of re-indexing to `0, 1, 2...`.
 * **`CommentsEndpoint::fetchComments()` query parameter fixed**: Now sends `as_md` instead of `ad_md`.
+* **Boolean query parameter serialization**: `BaseEndpoint::filterParams()` now serializes boolean query parameters (e.g., `branch_data`, `use_absolute_bounds`, `as_md`) as `'true'` / `'false'` strings instead of `'1'` / `'0'`.
+* **`ProjectsEndpoint` deprecated**: `ProjectsEndpoint` (`teams/{teamId}/projects`, `projects/{projectId}/files`) is marked `@deprecated` in favor of `FoldersEndpoint` (`/v2/teams/{teamId}/folders`, `/v2/folders/{folderId}/files`).
 * **`HttpClient` TLS verification enabled by default**: Guzzle `'verify'` defaults to `true` (use `$httpClient->setVerifySsl(false)` only if local development requires disabling TLS checks).
 * **`HttpClient` exception codes preserved**: `FigmaAPIException::getCode()` now retains the HTTP status code (such as `400`, `403`, `404`, `429`, `500`) instead of `0`.
 * **Unknown Figma node/action types**: `ChildrenTrait` and `InteractionType` now ignore unrecognized `type` values instead of throwing `UnhandledMatchError`.

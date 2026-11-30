@@ -22,8 +22,8 @@ final class ComponentSetsEndpoint extends BaseEndpoint
      */
     public function fetchTeamComponentSets(
         string $teamId,
-        ?string $before = null,
-        ?string $after = null,
+        int|float|string|null $before = null,
+        int|float|string|null $after = null,
         int $pageSize = 30
     ): TeamComponentSetsResponse {
         $params = $this->filterParams([

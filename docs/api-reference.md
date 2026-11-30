@@ -54,8 +54,9 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 | `fetchFileMetaData` | `fetchFileMetaData(string $key)` (`GET files/{key}/meta`) | `FileMetaResponse` | `public readonly FileMetaType $file` |
 | `fetchFile` | `fetchFile(string $key, string\|array\|null $ids = null, int\|string\|null $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null, bool $branchData = false)` (`GET files/{key}`) | `FilesResponse` | `public readonly FileType $file` |
 | `fetchFileNodes` | `fetchFileNodes(string $key, string\|array $ids, int\|string\|null $depth = null, ?string $version = null, ?string $geometry = null, ?string $pluginData = null)` (`GET files/{key}/nodes`) | `FileNodesResponse` | `public readonly ?array $nodes` (`FileNodeType[]\|null`, key-preserved), `?string $name`, `?string $role`, `?string $lastModified`, `?string $thumbnailUrl`, `?string $version` |
-| `fetchImages` | `fetchImages(string $key, string\|array $ids, int\|string\|null $scale = null, ?string $format = null, ?string $version = null, bool $useAbsoluteBounds = false)` (`GET images/{key}`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['images']`) |
+| `fetchImages` | `fetchImages(string $key, string\|array $ids, int\|float\|string\|null $scale = null, ?string $format = null, ?string $version = null, bool $useAbsoluteBounds = false, ?bool $svgOutlineText = null, ?bool $svgIncludeId = null, ?bool $svgIncludeNodeId = null, ?bool $svgSimplifyStroke = null, ?bool $contentsOnly = null)` (`GET images/{key}`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['images']`) |
 | `fetchImageFills` | `fetchImageFills(string $key)` (`GET files/{key}/images`) | `FileImagesResponse` | `public readonly ?array $images` (built from `$data['meta']['images']`) |
+| `duplicateFile` | `duplicateFile(string $fileKey, string $folderId)` (`POST files/{fileKey}/duplicate`) | `DuplicateFileResponse` | `?string $fileKey`, `?string $name`, `?string $folderId`, `?string $editorType`, `?string $createdAt` |
 
 ### 2.3 `CommentsEndpoint` (Comments & Reactions)
 
@@ -72,7 +73,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
-| `fetchTeamComponents` | `fetchTeamComponents(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/components`) | `TeamComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
+| `fetchTeamComponents` | `fetchTeamComponents(string $teamId, int\|float\|string\|null $before = null, int\|float\|string\|null $after = null, int $pageSize = 30)` (`GET teams/{teamId}/components`) | `TeamComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
 | `fetchFileComponents` | `fetchFileComponents(string $fileKey)` (`GET files/{fileKey}/components`) | `FileComponentsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'components' => ?ComponentType[]]`) |
 | `fetchComponent` | `fetchComponent(string $key)` (`GET components/{key}`) | `ComponentResponse` | `int\|float\|null $status`, `?bool $error`, `?ComponentType $meta` |
 
@@ -80,7 +81,7 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
-| `fetchTeamComponentSets` | `fetchTeamComponentSets(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/component_sets`) | `TeamComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'componentSets' => ?ComponentSetType[]]`) |
+| `fetchTeamComponentSets` | `fetchTeamComponentSets(string $teamId, int\|float\|string\|null $before = null, int\|float\|string\|null $after = null, int $pageSize = 30)` (`GET teams/{teamId}/component_sets`) | `TeamComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'componentSets' => ?ComponentSetType[]]`) |
 | `fetchFileComponentSets` | `fetchFileComponentSets(string $fileKey)` (`GET files/{fileKey}/component_sets`) | `FileComponentSetsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['componentSets' => ?ComponentSetType[]]`) |
 | `fetchComponentSet` | `fetchComponentSet(string $key)` (`GET component_sets/{key}`) | `ComponentSetResponse` | `int\|float\|null $status`, `?bool $error`, `?ComponentSetType $meta` |
 
@@ -88,22 +89,89 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
-| `fetchTeamStyles` | `fetchTeamStyles(string $teamId, ?string $before = null, ?string $after = null, int $pageSize = 30)` (`GET teams/{teamId}/styles`) | `TeamStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'styles' => ?StyleType[]]`) |
+| `fetchTeamStyles` | `fetchTeamStyles(string $teamId, int\|float\|string\|null $before = null, int\|float\|string\|null $after = null, int $pageSize = 30)` (`GET teams/{teamId}/styles`) | `TeamStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['cursor' => ?CursorType, 'styles' => ?StyleType[]]`) |
 | `fetchFileStyles` | `fetchFileStyles(string $fileKey)` (`GET files/{fileKey}/styles`) | `FileStylesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $meta` (`['styles' => ?StyleType[]]`) |
 | `fetchStyle` | `fetchStyle(string $key)` (`GET styles/{key}`) | `StyleResponse` | `int\|float\|null $status`, `?bool $error`, `?StyleType $meta` |
 
-### 2.7 `ProjectsEndpoint`
+### 2.7 `FoldersEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `createFolder` | `createFolder(string $teamId, string $name, string $sharingAudienceControl)` (`POST teams/{teamId}/folders`) | `FolderResponse` | `FolderType $folder` |
+| `fetchTeamFolders` | `fetchTeamFolders(string $teamId)` (`GET v2/teams/{teamId}/folders`) | `TeamFoldersResponse` | `?string $name`, `?array $folders` (`FolderType[]\|null`) |
+| `fetchSubfolders` | `fetchSubfolders(string $folderId)` (`GET v2/folders/{folderId}/folders`) | `TeamFoldersResponse` | `?string $name`, `?array $folders` (`FolderType[]\|null`) |
+| `fetchFiles` | `fetchFiles(string $folderId, bool $branchData = false)` (`GET v2/folders/{folderId}/files`) | `FolderFilesResponse` | `?string $name`, `?array $files` (`ProjectFileType[]\|null`) |
+| `fetchMetaData` | `fetchMetaData(string $folderId)` (`GET v2/folders/{folderId}/meta`) | `FolderMetaResponse` | `?string $id`, `?string $name`, `?string $thumbnailUrl`, `int\|float\|null $fileCount`, `?string $updatedAt`, `?string $createdAt` |
+
+### 2.8 `TeamsEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `createTeam` | `createTeam(string $name, string $sharingAudienceControl, ?string $description = null, ?string $orgDiscoverability = null, ?string $workspaceId = null)` (`POST teams`) | `TeamResponse` | `TeamType $team` |
+| `fetchTeam` | `fetchTeam(string $teamId)` (`GET teams/{teamId}`) | `TeamResponse` | `TeamType $team` |
+| `inviteMembers` | `inviteMembers(string $teamId, array $emails, string $role)` (`POST teams/{teamId}/invites`) | `InviteTeamMembersResponse` | `?array $invites`, `?array $errors` |
+
+### 2.9 `ProjectsEndpoint` *(Deprecated — use `FoldersEndpoint`)*
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchProjects` | `fetchProjects(string $teamId)` (`GET teams/{teamId}/projects`) | `ProjectsResponse` | `string $name`, `?array $projects` (`ProjectType[]\|null`) |
 | `fetchFiles` | `fetchFiles(string $projectId, bool $branchData = false)` (`GET projects/{projectId}/files`) | `ProjectFilesResponse` | `string $name`, `?array $files` (`ProjectFileType[]\|null`) |
 
-### 2.8 `VersionHistoryEndpoint`
+### 2.10 `VersionHistoryEndpoint`
 
 | Method | Signature & HTTP | Return Type | Response Properties |
 |---|---|---|---|
 | `fetchAll` | `fetchAll(string $fileKey, ?int $pageSize = null, ?string $before = null, ?string $after = null)` (`GET files/{fileKey}/versions`) | `VersionHistoryResponse` | `?array $versions` (`VersionHistoryType[]\|null`), `?PaginationType $pagination` |
+
+### 2.11 `WebhooksEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `fetchWebhooks` | `fetchWebhooks(?string $context = null, ?string $contextId = null, ?string $planApiId = null, ?string $cursor = null)` (`GET v2/webhooks`) | `WebhooksResponse` | `?array $webhooks` (`WebhookType[]\|null`), `?PaginationType $pagination` |
+| `createWebhook` | `createWebhook(string $eventType, string $endpoint, string $passcode, ?string $context = null, ?string $contextId = null, ?string $teamId = null, ?string $status = null, ?string $description = null)` (`POST v2/webhooks`) | `WebhookResponse` | `WebhookType $webhook` |
+| `fetchWebhook` | `fetchWebhook(string $webhookId)` (`GET v2/webhooks/{webhookId}`) | `WebhookResponse` | `WebhookType $webhook` |
+| `updateWebhook` | `updateWebhook(string $webhookId, ?string $eventType = null, ?string $endpoint = null, ?string $passcode = null, ?string $status = null, ?string $description = null)` (`PUT v2/webhooks/{webhookId}`) | `WebhookResponse` | `WebhookType $webhook` |
+| `deleteWebhook` | `deleteWebhook(string $webhookId)` (`DELETE v2/webhooks/{webhookId}`) | `WebhookResponse` | `WebhookType $webhook` |
+| `fetchWebhookRequests` | `fetchWebhookRequests(string $webhookId)` (`GET v2/webhooks/{webhookId}/requests`) | `WebhookRequestsResponse` | `?array $requests` (`WebhookRequestType[]\|null`) |
+
+### 2.12 `VariablesEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `fetchLocalVariables` | `fetchLocalVariables(string $fileKey)` (`GET files/{fileKey}/variables/local`) | `VariablesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $variables`, `?array $variableCollections` |
+| `fetchPublishedVariables` | `fetchPublishedVariables(string $fileKey)` (`GET files/{fileKey}/variables/published`) | `VariablesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $variables`, `?array $variableCollections` |
+| `modifyVariables` | `modifyVariables(string $fileKey, array $payload)` (`POST files/{fileKey}/variables`) | `PostVariablesResponse` | `int\|float\|null $status`, `?bool $error`, `?array $tempIdToRealId` |
+
+### 2.13 `DevResourcesEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `fetchDevResources` | `fetchDevResources(string $fileKey, string\|array\|null $nodeIds = null)` (`GET files/{fileKey}/dev_resources`) | `DevResourcesResponse` | `?array $devResources` (`DevResourceType[]\|null`) |
+| `createDevResources` | `createDevResources(array $devResources)` (`POST dev_resources`) | `CreateDevResourcesResponse` | `?array $linksCreated` (`DevResourceType[]\|null`), `?array $errors` |
+| `updateDevResources` | `updateDevResources(array $devResources)` (`PUT dev_resources`) | `UpdateDevResourcesResponse` | `?array $linksUpdated` (`DevResourceType[]\|null`), `?array $errors` |
+| `deleteDevResource` | `deleteDevResource(string $fileKey, string $devResourceId)` (`DELETE files/{fileKey}/dev_resources/{devResourceId}`) | `DeleteDevResourceResponse` | `?bool $status` |
+
+### 2.14 `LibraryAnalyticsEndpoint`
+
+| Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `fetchComponentActions` | `fetchComponentActions(string $fileKey, ?string $cursor = null, ?string $groupBy = null, ?string $startDate = null, ?string $endDate = null)` (`GET analytics/libraries/{fileKey}/component/actions`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+| `fetchComponentUsages` | `fetchComponentUsages(string $fileKey, ?string $cursor = null, ?string $groupBy = null)` (`GET analytics/libraries/{fileKey}/component/usages`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+| `fetchStyleActions` | `fetchStyleActions(string $fileKey, ?string $cursor = null, ?string $groupBy = null, ?string $startDate = null, ?string $endDate = null)` (`GET analytics/libraries/{fileKey}/style/actions`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+| `fetchStyleUsages` | `fetchStyleUsages(string $fileKey, ?string $cursor = null, ?string $groupBy = null)` (`GET analytics/libraries/{fileKey}/style/usages`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+| `fetchVariableActions` | `fetchVariableActions(string $fileKey, ?string $cursor = null, ?string $groupBy = null, ?string $startDate = null, ?string $endDate = null)` (`GET analytics/libraries/{fileKey}/variable/actions`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+| `fetchVariableUsages` | `fetchVariableUsages(string $fileKey, ?string $cursor = null, ?string $groupBy = null)` (`GET analytics/libraries/{fileKey}/variable/usages`) | `LibraryAnalyticsResponse` | `?array $rows`, `?bool $nextPage`, `?string $cursor` |
+
+### 2.15 `ActivityLogsEndpoint`, `DeveloperLogsEndpoint`, `AiUsageEndpoint`, `PaymentsEndpoint`, `OEmbedEndpoint`
+
+| Endpoint & Method | Signature & HTTP | Return Type | Response Properties |
+|---|---|---|---|
+| `ActivityLogsEndpoint::fetchActivityLogs` | `(string\|array\|null $events = null, ?int $startTime = null, ?int $endTime = null, ?int $limit = null, ?string $order = null, ?string $cursor = null)` (`GET activity_logs`) | `ActivityLogsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $activityLogs`, `?string $cursor`, `?bool $nextPage` |
+| `DeveloperLogsEndpoint::fetchDeveloperLogs` | `(?string $tokenType = null, ?string $token = null, ?string $tokenName = null, ?string $userEmail = null, ?string $ipAddress = null, ?string $eventSource = null, string $dateRange = 'last_30d', int $limit = 25, ?string $cursor = null)` (`POST developer_logs`) | `DeveloperLogsResponse` | `int\|float\|null $status`, `?bool $error`, `?array $items`, `?string $cursor`, `?bool $hasMore` |
+| `AiUsageEndpoint::fetchDailyUsage` | `(string $startDate, string $endDate, ?string $userEmail = null, ?int $limit = null, ?string $cursor = null)` (`GET ai_usage/daily`) | `AiUsageDailyResponse` | `?array $rows` (`AiUsageDailyRowType[]\|null`), `?string $nextCursor`, `?bool $hasNextPage` |
+| `PaymentsEndpoint::fetchPayments` | `(?string $pluginPaymentToken = null, ?string $userId = null, ?string $communityFileId = null, ?string $pluginId = null, ?string $widgetId = null)` (`GET payments`) | `PaymentsResponse` | `int\|float\|null $status`, `?bool $error`, `?PaymentInformationType $meta` |
+| `OEmbedEndpoint::fetchOEmbed` | `(string $url, ?int $maxWidth = null, ?int $maxHeight = null)` (`GET oembed`) | `OEmbedResponse` | `?string $version`, `?string $type`, `?string $title`, `?string $key`, `?string $url`, `?string $providerName`, `?string $providerUrl`, `int\|float\|null $cacheAge`, `int\|float\|null $width`, `int\|float\|null $height`, `?string $html`, `?bool $isPublishedSite`, `?string $folderName`, `?string $thumbnailUrl`, `int\|float\|null $thumbnailWidth`, `int\|float\|null $thumbnailHeight` |
 
 ---
 
@@ -111,14 +179,23 @@ All response classes live in `Turker\FigmaAPI\Responses\...` and extend `BaseRes
 
 All concrete classes below accept `array $data` in `__construct` and expose `public readonly` properties:
 
+- **ActivityLog** (`Types\ActivityLog\`): `ActivityLogType`
+- **AiUsage** (`Types\AiUsage\`): `AiUsageDailyRowType`
 - **Comment** (`Types\Comment\`): `ClientMetaType` (invokable), `CommentType`, `FrameOffsetRegionType`, `FrameOffsetType`, `ReactionType`, `RegionType`
 - **Common** (`Types\Common\`): `CursorType`, `PaginationType`, `VectorType`
 - **Component** (`Types\Component\`): `ComponentType`, `FrameInfoType`
 - **ComponentSet** (`Types\ComponentSet\`): `ComponentSetType` (extends `Types\Component\ComponentType`)
+- **DeveloperLog** (`Types\DeveloperLog\`): `DeveloperLogType`
+- **DevResource** (`Types\DevResource\`): `DevResourceType`
+- **Folder** (`Types\Folder\`): `FolderType`
+- **Payment** (`Types\Payment\`): `PaymentInformationType`
 - **Project** (`Types\Project\`): `ProjectFileType`, `ProjectType`
 - **Style** (`Types\Style\`): `StyleType`
+- **Team** (`Types\Team\`): `TeamType`
 - **User** (`Types\User\`): `UserType`
+- **Variable** (`Types\Variable\`): `VariableCollectionType`, `VariableType`
 - **VersionHistory** (`Types\VersionHistory\`): `VersionHistoryType`
+- **Webhook** (`Types\Webhook\`): `WebhookRequestType`, `WebhookType`
 - **File** (`Types\File\`):
   - **File Containers**: `FileType`, `FileMetaType`, `FileNodeType`
   - **Scene Nodes**: `DocumentNodeType`, `CanvasNodeType`, `SectionNodeType`, `FrameNodeType`, `GroupNodeType`, `ComponentNodeType`, `ComponentSetNodeType`, `InstanceNodeType`, `VectorNodeType`, `BooleanOperationNodeType`, `EllipseNodeType`, `LineNodeType`, `RectangleNodeType`, `RegularPolygonNodeType`, `StarNodeType`, `TextNodeType`, `WashiTapeNodeType`, `SliceNodeType`, `StickyNodeType`, `ShapeNodeType`, `ConnectorNodeType`, `TableNodeType`, `TableCellNodeType`
@@ -147,4 +224,5 @@ Extends `\Exception`. Maps HTTP status codes to descriptive messages:
 All enums are string-backed and use `EnumArrayTrait`:
 - **Comment**: `CommentPinCornerEnum`
 - **Style**: `StyleTypeEnum`
+- **Webhook**: `WebhookEventEnum`, `WebhookStatusEnum`
 - **File**: `AxisAlignModeEnum`, `AxisSizingModeEnum`, `BlendModeEnum`, `ComponentPropertyTypeEnum`, `ComponentTypeEnum`, `ConnectorLineTypeEnum`, `ConnectorMagnetEnum`, `ConnectorStrokeCapEnum`, `DeviceTypeEnum`, `DevStatusTypeEnum`, `DirectionalTransitionTypeEnum`, `DirectionEnum`, `EasingTypeEnum`, `EffectTypeEnum`, `HyperlinkTypeEnum`, `LayoutAlignEnum`, `LayoutConstraintHorizontalEnum`, `LayoutConstraintVerticalEnum`, `LayoutGridAlignmentEnum`, `LayoutGridPatternEnum`, `LayoutModeEnum`, `LayoutSizingEnum`, `LayoutWrapEnum`, `LineHeightUnitEnum`, `LineTypesEnum`, `MaskTypeEnum`, `MediaActionTypeEnum`, `NavigationTypeEnum`, `OperationTypeEnum`, `OverflowDirectionEnum`, `PaintSolidScaleModeEnum`, `PaintTypeEnum`, `PositionEnum`, `PrototypeDeviceTypeEnum`, `RotationEnum`, `SemanticItalicEnum`, `SemanticWeightEnum`, `ShapeTypeEnum`, `SimpleTransitionTypeEnum`, `SizeEnum`, `StrokeAlignEnum`, `StrokeCapEnum`, `StrokeJoinEnum`, `TextAlignHorizontalEnum`, `TextAlignVerticalEnum`, `TextAutoResizeEnum`, `TextCaseEnum`, `TextDecorationEnum`, `TextTruncationEnum`, `TriggerTypeEnum`
