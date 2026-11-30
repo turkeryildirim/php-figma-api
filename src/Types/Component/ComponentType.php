@@ -34,7 +34,7 @@ class ComponentType extends AbstractType
     {
         $this->runTraitMethods($data);
         $this->containingFrame = Helper::makeObject(
-            $data['containing_frame'],
+            $data['containing_frame'] ?? null,
             FrameInfoType::class
         );
     }

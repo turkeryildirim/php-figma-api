@@ -15,6 +15,6 @@ trait PreferredValuesTrait
     public readonly ?array $preferredValues;
     final protected function __preferredValues(array $data): void
     {
-        $this->preferredValues = Helper::makeArrayOfObjects($data['preferredValues'], InstanceSwapPreferredValueType::class);
+        $this->preferredValues = Helper::makeArrayOfObjects($data['preferredValues'] ?? null, InstanceSwapPreferredValueType::class);
     }
 }

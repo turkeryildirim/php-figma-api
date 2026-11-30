@@ -40,7 +40,7 @@ final class ComponentTypeTest extends AbstractBaseTestCase
         $this->assertEquals('key', $class->key);
         $this->assertEquals('name', $class->name);
         $this->assertEquals('description', $class->description);
-        $this->assertEquals('file_key', $class->filekey);
+        $this->assertEquals('file_key', $class->fileKey);
         $this->assertEquals('node_id', $class->nodeId);
         $this->assertEquals('thumbnail_url', $class->thumbnailUrl);
         $this->assertEquals('created_at', $class->createdAt);
@@ -79,7 +79,7 @@ final class ComponentTypeTest extends AbstractBaseTestCase
         $this->assertEquals('created_at', $class->createdAt);
         $this->assertNull($class->name);
         $this->assertNull($class->description);
-        $this->assertNull($class->filekey);
+        $this->assertNull($class->fileKey);
         $this->assertNull($class->nodeId);
         $this->assertNull($class->thumbnailUrl);
         $this->assertNull($class->updatedAt);

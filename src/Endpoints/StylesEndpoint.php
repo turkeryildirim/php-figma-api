@@ -26,19 +26,21 @@ final class StylesEndpoint extends BaseEndpoint
         ?string $after = null,
         int $pageSize = 30
     ): TeamStylesResponse {
-        $params = [
+        $params = $this->filterParams([
             'page_size' => $pageSize,
             'before' => $before,
-            'after' => $after
-        ];
+            'after' => $after,
+        ]);
         $data   = $this->client->get('teams/' . $teamId . '/styles', $params);
         return TeamStylesResponse::build($data);
     }
-    public function fetchFileStyles(string $filekey): FileStylesResponse
+
+    public function fetchFileStyles(string $fileKey): FileStylesResponse
     {
-        $data = $this->client->get('files/' . $filekey . '/styles');
+        $data = $this->client->get('files/' . $fileKey . '/styles');
         return FileStylesResponse::build($data);
     }
+
     public function fetchStyle(string $key): StyleResponse
     {
         $data = $this->client->get('styles/' . $key);

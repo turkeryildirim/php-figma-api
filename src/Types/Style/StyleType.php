@@ -15,6 +15,7 @@ use Turker\FigmaAPI\Traits\ThumbnailUrlTrait;
 use Turker\FigmaAPI\Traits\UpdatedAtTrait;
 use Turker\FigmaAPI\Traits\UserTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class StyleType extends AbstractType
 {
@@ -34,6 +35,6 @@ class StyleType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->sortPosition = $data['sort_position'] ?? null;
+        $this->sortPosition = Helper::asNullableString($data['sort_position'] ?? null);
     }
 }

@@ -13,6 +13,6 @@ final class PostReactionsResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->status = !Helper::makeBoolean($data['error']);
+        $this->status = !(Helper::makeBoolean($data['error'] ?? null, false) ?? false);
     }
 }

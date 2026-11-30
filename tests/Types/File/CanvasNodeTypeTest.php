@@ -23,9 +23,11 @@ final class CanvasNodeTypeTest extends AbstractBaseTestCase
             'scrollBehavior' => 'scrollBehavior',
             'prototypeStartNodeID' => 'prototypeStartNodeID',
             'flowStartingPoints' => [
+                [
                     'nodeId' => 'nodeId',
-                    'name' => 'name',
+                    'name'   => 'name',
                 ],
+            ],
             'prototypeDevice' =>
                 [
                     'presetIdentifier' => 'presetIdentifier',
@@ -55,7 +57,8 @@ final class CanvasNodeTypeTest extends AbstractBaseTestCase
             ]
         ]);
         $this->assertInstanceOf(ColorType::class, $class->backgroundColor);
-        $this->assertInstanceOf(FlowStartingPointsType::class, $class->flowStartingPoints);
+        $this->assertIsArray($class->flowStartingPoints);
+        $this->assertInstanceOf(FlowStartingPointsType::class, $class->flowStartingPoints[0]);
         $this->assertInstanceOf(PrototypeDeviceType::class, $class->prototypeDevice);
         $this->assertInstanceOf(MeasurementType::class, $class->measurements[0]);
         $this->assertEquals('id', $class->id);
@@ -67,8 +70,8 @@ final class CanvasNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('2', $class->backgroundColor->g);
         $this->assertEquals('3', $class->backgroundColor->b);
         $this->assertEquals('4', $class->backgroundColor->a);
-        $this->assertEquals('nodeId', $class->flowStartingPoints->nodeId);
-        $this->assertEquals('name', $class->flowStartingPoints->name);
+        $this->assertEquals('nodeId', $class->flowStartingPoints[0]->nodeId);
+        $this->assertEquals('name', $class->flowStartingPoints[0]->name);
         $this->assertEquals('presetIdentifier', $class->prototypeDevice->presetIdentifier);
         $this->assertEquals('PRESET', $class->prototypeDevice->type);
         $this->assertEquals('WIDTH', $class->prototypeDevice->size);

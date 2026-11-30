@@ -23,7 +23,6 @@ class EffectType extends AbstractType
     public readonly ?string $type;
     public readonly int|float|null $radius;
     public readonly ?bool $showShadowBehindNode;
-    public readonly ?string $blendMode;
     public readonly ?VectorType $offset;
     public readonly int|float|null $spread;
 
@@ -31,10 +30,13 @@ class EffectType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->type                 = Helper::makeFromEnum($data['type'], EffectTypeEnum::class);
-        $this->radius               = Helper::makeInteger($data['radius']);
-        $this->showShadowBehindNode = Helper::makeBoolean($data['showShadowBehindNode'], false);
-        $this->offset               = Helper::makeObject($data['offset'], VectorType::class);
-        $this->spread               = Helper::makeInteger($data['spread'], 0);
+        $this->type                 = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            EffectTypeEnum::class
+        );
+        $this->radius               = Helper::makeInteger($data['radius'] ?? null);
+        $this->showShadowBehindNode = Helper::makeBoolean($data['showShadowBehindNode'] ?? null, false);
+        $this->offset               = Helper::makeObject($data['offset'] ?? null, VectorType::class);
+        $this->spread               = Helper::makeInteger($data['spread'] ?? null, 0);
     }
 }

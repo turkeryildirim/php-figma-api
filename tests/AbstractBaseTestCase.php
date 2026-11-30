@@ -20,15 +20,15 @@ abstract class AbstractBaseTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $log   = $this->getMockBuilder(LoggerInterface::class);
-        $cache = $this->getMockBuilder(CacheInterface::class);
+        $log   = $this->createStub(LoggerInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
 
         $mock = new MockHandler([
             new RequestException('Error', new Request('GET', 'test'))
         ]);
 
         $this->mock       = $mock;
-        $this->httpClient = new HttpClient($log->getMock(), $cache->getMock());
+        $this->httpClient = new HttpClient($log, $cache);
         $this->httpClient->setApiKey('test');
         $this->httpClient->__injectTestHandler($this->mock);
     }

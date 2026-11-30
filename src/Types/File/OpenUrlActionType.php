@@ -6,6 +6,7 @@ namespace Turker\FigmaAPI\Types\File;
 
 use Turker\FigmaAPI\Traits\TypeTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class OpenUrlActionType extends AbstractType
 {
@@ -16,6 +17,6 @@ class OpenUrlActionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->url = $data['url'];
+        $this->url = Helper::asString($data['url'] ?? null);
     }
 }

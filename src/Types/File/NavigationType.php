@@ -14,6 +14,9 @@ class NavigationType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->type = Helper::makeFromEnum($data['type'], NavigationTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            NavigationTypeEnum::class
+        );
     }
 }

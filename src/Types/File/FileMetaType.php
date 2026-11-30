@@ -28,13 +28,13 @@ class FileMetaType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->role          = $data['role'] ?? null;
-        $this->lastTouchedAt = $data['last_touched_at'] ?? null;
-        $this->folderName    = $data['folder_name'] ?? null;
-        $this->version       = $data['version'] ?? null;
-        $this->linkAccess    = $data['link_access'] ?? null;
-        $this->url           = $data['url'] ?? null;
-        $this->creator       = Helper::makeObject($data['creator'], UserType::class);
-        $this->lastTouchedBy = Helper::makeObject($data['last_touched_by'], UserType::class);
+        $this->role          = Helper::asNullableString($data['role'] ?? null);
+        $this->lastTouchedAt = Helper::asNullableString($data['last_touched_at'] ?? null);
+        $this->folderName    = Helper::asNullableString($data['folder_name'] ?? null);
+        $this->version       = Helper::asNullableString($data['version'] ?? null);
+        $this->linkAccess    = Helper::asNullableString($data['link_access'] ?? null);
+        $this->url           = Helper::asNullableString($data['url'] ?? null);
+        $this->creator       = Helper::makeObject($data['creator'] ?? null, UserType::class);
+        $this->lastTouchedBy = Helper::makeObject($data['last_touched_by'] ?? null, UserType::class);
     }
 }

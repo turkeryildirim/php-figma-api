@@ -11,6 +11,6 @@ trait TransitionDurationTrait
     public readonly int|float|null $transitionDuration;
     final protected function __transitionDuration(array $data): void
     {
-        $this->transitionDuration = Helper::makeInteger($data['transitionDuration']);
+        $this->transitionDuration = Helper::makeInteger($data['transitionDuration'] ?? null);
     }
 }

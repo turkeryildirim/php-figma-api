@@ -80,18 +80,21 @@ class VectorNodeType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->layoutGrow       = Helper::makeInteger($data['layoutGrow'], 0);
-        $this->strokeMiterAngle = $data['strokeMiterAngle'] ?? null;
+        $this->layoutGrow       = Helper::makeInteger($data['layoutGrow'] ?? null, 0);
+        $this->strokeMiterAngle = Helper::asNullableNumber($data['strokeMiterAngle'] ?? null);
 
         $this->individualStrokeWeights = Helper::makeObject(
-            $data['individualStrokeWeights'],
+            $data['individualStrokeWeights'] ?? null,
             StrokeWeightsType::class
         );
 
-        $this->fillGeometry = Helper::makeArrayOfObjects($data['fillGeometry'], PathType::class);
+        $this->fillGeometry = Helper::makeArrayOfObjects($data['fillGeometry'] ?? null, PathType::class);
 
-        $this->fillOverrideTable = Helper::makeArrayOfObjects($data['fillOverrideTable'], PaintOverrideType::class);
+        $this->fillOverrideTable = Helper::makeArrayOfObjects(
+            $data['fillOverrideTable'] ?? null,
+            PaintOverrideType::class
+        );
 
-        $this->strokeGeometry = Helper::makeArrayOfObjects($data['strokeGeometry'], PathType::class);
+        $this->strokeGeometry = Helper::makeArrayOfObjects($data['strokeGeometry'] ?? null, PathType::class);
     }
 }

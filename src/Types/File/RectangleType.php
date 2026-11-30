@@ -20,7 +20,7 @@ class RectangleType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->width  = Helper::makeInteger($data['width']);
-        $this->height = Helper::makeInteger($data['height']);
+        $this->width  = Helper::makeInteger($data['width'] ?? null);
+        $this->height = Helper::makeInteger($data['height'] ?? null);
     }
 }

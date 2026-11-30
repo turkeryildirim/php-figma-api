@@ -17,17 +17,17 @@ final class TeamComponentsResponse extends BaseResponse
 
     public function __construct(array $data)
     {
+        $this->status = Helper::makeInteger($data['status'] ?? null);
+        $this->error  = Helper::makeBoolean($data['error'] ?? null);
 
-        $this->status = Helper::makeInteger($data['status']);
-        $this->error  = Helper::makeBoolean($data['error']);
-
-        $meta = null;
-        if (!empty($data['meta'])) {
-            $meta['cursor'] = null;
-            if (!empty($data['meta']['cursor'])) {
-                $meta['cursor'] = new CursorType($data['meta']['cursor']);
-            }
-            $meta['components'] = Helper::makeArrayOfObjects($data['meta']['components'], ComponentType::class);
+        $meta    = null;
+        $rawMeta = $data['meta'] ?? null;
+        if (is_array($rawMeta) && $rawMeta !== []) {
+            $rawCursor = $rawMeta['cursor'] ?? null;
+            $meta      = [
+                'cursor' => is_array($rawCursor) && $rawCursor !== [] ? new CursorType($rawCursor) : null,
+                'components' => Helper::makeArrayOfObjects($rawMeta['components'] ?? null, ComponentType::class),
+            ];
         }
 
         $this->meta = $meta;

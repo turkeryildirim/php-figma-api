@@ -15,8 +15,8 @@ class ArcDataType extends AbstractType
 
     public function __construct(array $data)
     {
-        $this->startingAngle = Helper::makeInteger($data['startingAngle']);
-        $this->endingAngle   = Helper::makeInteger($data['endingAngle']);
-        $this->innerRadius   = Helper::makeInteger($data['innerRadius']);
+        $this->startingAngle = Helper::makeInteger($data['startingAngle'] ?? null);
+        $this->endingAngle   = Helper::makeInteger($data['endingAngle'] ?? null);
+        $this->innerRadius   = Helper::makeInteger($data['innerRadius'] ?? null);
     }
 }

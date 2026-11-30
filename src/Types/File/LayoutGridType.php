@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Turker\FigmaAPI\Types\File;
 
 use Turker\FigmaAPI\Enums\File\LayoutGridAlignmentEnum;
@@ -27,11 +29,17 @@ class LayoutGridType extends AbstractType
     {
         $this->runTraitMethods($data);
 
-        $this->count       = Helper::makeInteger($data['count']);
-        $this->offset      = Helper::makeInteger($data['offset']);
-        $this->gutterSize  = Helper::makeInteger($data['gutterSize']);
-        $this->sectionSize = Helper::makeInteger($data['sectionSize']);
-        $this->pattern     = Helper::makeFromEnum($data['pattern'], LayoutGridPatternEnum::class);
-        $this->alignment   = Helper::makeFromEnum($data['alignment'], LayoutGridAlignmentEnum::class);
+        $this->count       = Helper::makeInteger($data['count'] ?? null);
+        $this->offset      = Helper::makeInteger($data['offset'] ?? null);
+        $this->gutterSize  = Helper::makeInteger($data['gutterSize'] ?? null);
+        $this->sectionSize = Helper::makeInteger($data['sectionSize'] ?? null);
+        $this->pattern     = Helper::makeFromEnum(
+            Helper::asNullableString($data['pattern'] ?? null),
+            LayoutGridPatternEnum::class
+        );
+        $this->alignment   = Helper::makeFromEnum(
+            Helper::asNullableString($data['alignment'] ?? null),
+            LayoutGridAlignmentEnum::class
+        );
     }
 }

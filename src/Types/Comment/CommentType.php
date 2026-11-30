@@ -31,12 +31,12 @@ class CommentType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->resolvedAt = $data['resolved_at'] ?? null;
-        $this->uuid       = $data['uuid'] ?? null;
-        $this->message    = $data['message'] ?? null;
-        $this->orderId    = Helper::makeInteger($data['order_id'], 0);
-        $this->parentId   = $data['parent_id'] ?? null;
-        $meta             = new ClientMetaType($data['client_meta']);
+        $this->resolvedAt = Helper::asNullableString($data['resolved_at'] ?? null);
+        $this->uuid       = Helper::asNullableString($data['uuid'] ?? null);
+        $this->message    = Helper::asNullableString($data['message'] ?? null);
+        $this->orderId    = Helper::makeInteger($data['order_id'] ?? null, 0);
+        $this->parentId   = Helper::asNullableString($data['parent_id'] ?? null);
+        $meta             = new ClientMetaType(Helper::asArray($data['client_meta'] ?? null));
         $this->clientMeta = $meta();
     }
 }

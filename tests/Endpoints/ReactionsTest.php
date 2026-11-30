@@ -31,6 +31,19 @@ final class ReactionsTest extends AbstractBaseTestCase
         $this->assertEquals('img_url', $data->reactions[0]->user->imgUrl);
     }
 
+    public function testFetchReactionsWithPaginationCursor(): void
+    {
+        $json = '{"reactions":[{"emoji":":+1:","created_at":"2026-01-01","user":{"id":"u1","handle":"h1","img_url":"img"}}],"pagination":{"next_page":"next","prev_page":"prev"}}';
+        $this->successResponse($json);
+        $response = new CommentsEndpoint($this->httpClient);
+        $data     = $response->fetchReactions('fileKey', 'commentid', 'cursor-1');
+
+        $this->assertNotNull($data->pagination);
+        $this->assertSame('next', $data->pagination->nextPage);
+        $this->assertSame('prev', $data->pagination->prevPage);
+        $this->assertSame('cursor=cursor-1', $this->mock->getLastRequest()?->getUri()->getQuery());
+    }
+
     public function testStoreReaction(): void
     {
         $this->successResponse(ResponseMockData::POST_REACTION);

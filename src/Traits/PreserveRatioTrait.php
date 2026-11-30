@@ -11,6 +11,6 @@ trait PreserveRatioTrait
     public readonly ?bool $preserveRatio;
     final protected function __preserveRatio(array $data): void
     {
-        $this->preserveRatio = Helper::makeBoolean($data['preserveRatio']);
+        $this->preserveRatio = Helper::makeBoolean($data['preserveRatio'] ?? null);
     }
 }

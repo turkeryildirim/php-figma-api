@@ -18,7 +18,7 @@ final class ProjectFilesResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->name  = $data['name'];
-        $this->files = Helper::makeArrayOfObjects($data['files'], ProjectFileType::class);
+        $this->name  = Helper::asString($data['name'] ?? null);
+        $this->files = Helper::makeArrayOfObjects($data['files'] ?? null, ProjectFileType::class);
     }
 }

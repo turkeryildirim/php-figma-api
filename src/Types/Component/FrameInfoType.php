@@ -8,6 +8,7 @@ use Turker\FigmaAPI\Traits\BackgroundColorTrait;
 use Turker\FigmaAPI\Traits\NameTrait;
 use Turker\FigmaAPI\Traits\NodeIdTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class FrameInfoType extends AbstractType
 {
@@ -22,8 +23,8 @@ class FrameInfoType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->pageId                 = $data['page_id'] ?? $data['pageId'] ?? null;
-        $this->pageName               = $data['page_name'] ?? $data['pageName'] ?? null;
-        $this->containingComponentSet = $data['containing_component_set'] ?? null;
+        $this->pageId                 = Helper::asNullableString($data['page_id'] ?? $data['pageId'] ?? null);
+        $this->pageName               = Helper::asNullableString($data['page_name'] ?? $data['pageName'] ?? null);
+        $this->containingComponentSet = Helper::asNullableString($data['containing_component_set'] ?? null);
     }
 }

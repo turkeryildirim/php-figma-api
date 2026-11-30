@@ -7,6 +7,7 @@ namespace Turker\FigmaAPI\Types\Comment;
 use Turker\FigmaAPI\Traits\CreatedAtTrait;
 use Turker\FigmaAPI\Traits\UserTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class ReactionType extends AbstractType
 {
@@ -18,6 +19,6 @@ class ReactionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->emoji = $data['emoji'];
+        $this->emoji = Helper::asString($data['emoji'] ?? null);
     }
 }

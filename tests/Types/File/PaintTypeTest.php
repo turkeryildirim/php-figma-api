@@ -31,7 +31,7 @@ final class PaintTypeTest extends AbstractBaseTestCase
                 'color' => ['r' => 1, 'g' => 2, 'b' => 3, 'a' => 4],
                 'boundVariables' => [['id' => 'id', 'type' => 'type']]
             ]],
-            'filters' => [[
+            'filters' => [
                 'exposure' => 1,
                 'contrast' => 2,
                 'saturation' => 3,
@@ -39,7 +39,7 @@ final class PaintTypeTest extends AbstractBaseTestCase
                 'tint' => 5,
                 'highlights' => 6,
                 'shadows' => 7,
-            ]],
+            ],
         ]);
         $this->assertFalse($class->visible);
         $this->assertEquals('15', $class->color->r);
@@ -66,13 +66,13 @@ final class PaintTypeTest extends AbstractBaseTestCase
         $this->assertEquals('4', $class->gradientStops[0]->color->a);
         $this->assertEquals('id', $class->gradientStops[0]->boundVariables[0]->id);
         $this->assertEquals('type', $class->gradientStops[0]->boundVariables[0]->type);
-        $this->assertEquals('1', $class->filters[0]->exposure);
-        $this->assertEquals('2', $class->filters[0]->contrast);
-        $this->assertEquals('3', $class->filters[0]->saturation);
-        $this->assertEquals('4', $class->filters[0]->temperature);
-        $this->assertEquals('5', $class->filters[0]->tint);
-        $this->assertEquals('6', $class->filters[0]->highlights);
-        $this->assertEquals('7', $class->filters[0]->shadows);
+        $this->assertEquals('1', $class->filters->exposure);
+        $this->assertEquals('2', $class->filters->contrast);
+        $this->assertEquals('3', $class->filters->saturation);
+        $this->assertEquals('4', $class->filters->temperature);
+        $this->assertEquals('5', $class->filters->tint);
+        $this->assertEquals('6', $class->filters->highlights);
+        $this->assertEquals('7', $class->filters->shadows);
     }
     public function testWithMinData(): void
     {

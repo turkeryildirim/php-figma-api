@@ -12,9 +12,11 @@ use Turker\FigmaAPI\Util\Logger;
 
 final class FigmaClient
 {
+    public const VERSION = '1.0.1';
+
     private ?LoggerInterface $logger;
     private ?CacheInterface $cache;
-    public function __construct(LoggerInterface $logger = null, CacheInterface $cache = null)
+    public function __construct(?LoggerInterface $logger = null, ?CacheInterface $cache = null)
     {
         $this->cache  = $cache;
         $this->logger = $logger;

@@ -21,12 +21,19 @@ class TextNodeType extends VectorNodeType
     {
         parent::__construct($data);
 
-        $this->style                   = Helper::makeObject($data['style'], TypeStyleType::class);
-        $this->characterStyleOverrides = $data['characterStyleOverrides'] ?? null;
-        $this->lineIndentations        = $data['lineIndentations'] ?? null;
+        $this->style                   = Helper::makeObject($data['style'] ?? null, TypeStyleType::class);
+        $this->characterStyleOverrides = Helper::asNullableArray($data['characterStyleOverrides'] ?? null);
+        $this->lineIndentations        = Helper::asNullableArray($data['lineIndentations'] ?? null);
 
-        $this->styleOverrideTable = Helper::makeArrayOfObjects($data['styleOverrideTable'], TypeStyleType::class, true);
+        $this->styleOverrideTable = Helper::makeArrayOfObjects(
+            $data['styleOverrideTable'] ?? null,
+            TypeStyleType::class,
+            true
+        );
 
-        $this->lineTypes = Helper::makeFromEnum($data['lineTypes'], LineTypesEnum::class);
+        $this->lineTypes = Helper::makeFromEnum(
+            Helper::asNullableString($data['lineTypes'] ?? null),
+            LineTypesEnum::class
+        );
     }
 }

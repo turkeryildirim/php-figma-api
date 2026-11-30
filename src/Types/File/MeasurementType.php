@@ -7,6 +7,7 @@ namespace Turker\FigmaAPI\Types\File;
 use Turker\FigmaAPI\Traits\IdTrait;
 use Turker\FigmaAPI\Types\AbstractType;
 use Turker\FigmaAPI\Util\Helper;
+use TypeError;
 
 class MeasurementType extends AbstractType
 {
@@ -19,16 +20,22 @@ class MeasurementType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->freeText = $data['freeText'] ?? null;
+        $this->freeText = Helper::asNullableString($data['freeText'] ?? null);
 
         $this->start = Helper::makeObject(
-            $data['start'],
+            $data['start'] ?? null,
             MeasurementStartEndType::class
         );
 
-        $class = array_key_exists('fixed', $data['offset']) ?
-            MeasurementOffsetOuterType::class : MeasurementOffsetInnerType::class;
+        $rawOffset = Helper::asArray($data['offset'] ?? null);
+        $offset    = array_key_exists('fixed', $rawOffset)
+            ? Helper::makeObject($rawOffset, MeasurementOffsetOuterType::class)
+            : Helper::makeObject($rawOffset, MeasurementOffsetInnerType::class);
 
-        $this->offset = Helper::makeObject($data['offset'], $class);
+        if ($offset === null) {
+            throw new TypeError('Expected offset to be a valid MeasurementOffset array.');
+        }
+
+        $this->offset = $offset;
     }
 }

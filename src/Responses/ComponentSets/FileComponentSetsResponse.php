@@ -13,18 +13,21 @@ final class FileComponentSetsResponse extends BaseResponse
     public readonly int|float|null $status;
     public readonly ?bool $error;
     /**
-     * @var array{componentSets: ComponentSetType[]}|null $meta
+     * @var array{componentSets: ComponentSetType[]|null}|null $meta
      */
     public readonly ?array $meta;
 
     public function __construct(array $data)
     {
-        $this->status = Helper::makeInteger($data['status']);
-        $this->error  = Helper::makeBoolean($data['error']);
+        $this->status = Helper::makeInteger($data['status'] ?? null);
+        $this->error  = Helper::makeBoolean($data['error'] ?? null);
 
-        $meta = null;
-        if (!empty($data['meta'])) {
-            $meta['componentSets'] = Helper::makeArrayOfObjects($data['meta']['component_sets'], ComponentSetType::class);
+        $meta    = null;
+        $rawMeta = $data['meta'] ?? null;
+        if (is_array($rawMeta) && $rawMeta !== []) {
+            $meta = [
+                'componentSets' => Helper::makeArrayOfObjects($rawMeta['component_sets'] ?? null, ComponentSetType::class),
+            ];
         }
 
         $this->meta = $meta;

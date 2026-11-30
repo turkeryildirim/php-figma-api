@@ -6,6 +6,7 @@ namespace Turker\FigmaAPI\Types\User;
 
 use Turker\FigmaAPI\Traits\IdTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class UserType extends AbstractType
 {
@@ -18,8 +19,8 @@ class UserType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->imgUrl = $data['img_url'] ?? null;
-        $this->email  = $data['email'] ?? null;
-        $this->handle = $data['handle'] ?? null;
+        $this->imgUrl = Helper::asNullableString($data['img_url'] ?? null);
+        $this->email  = Helper::asNullableString($data['email'] ?? null);
+        $this->handle = Helper::asNullableString($data['handle'] ?? null);
     }
 }

@@ -36,7 +36,7 @@ foreach ($styles as $style) {
     $name        = $style->name;
     $description = $style->description;
     $remote      = $style->remote;
-    $styleType   = $style->styleType->value;
+    $styleType   = $style->styleType;
 }
 
 foreach ($branches as $branch) {

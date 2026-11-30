@@ -10,6 +10,7 @@ use Turker\FigmaAPI\Traits\KeyTrait;
 use Turker\FigmaAPI\Traits\NameTrait;
 use Turker\FigmaAPI\Traits\RemoteTrait;
 use Turker\FigmaAPI\Types\AbstractType;
+use Turker\FigmaAPI\Util\Helper;
 
 class ComponentType extends AbstractType
 {
@@ -24,6 +25,6 @@ class ComponentType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->componentSetId = $data['componentSetId'] ?? null;
+        $this->componentSetId = Helper::asNullableString($data['componentSetId'] ?? null);
     }
 }

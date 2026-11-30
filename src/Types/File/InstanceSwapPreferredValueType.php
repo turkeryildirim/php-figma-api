@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Turker\FigmaAPI\Types\File;
 
 use Turker\FigmaAPI\Enums\File\ComponentTypeEnum;
@@ -16,6 +18,9 @@ class InstanceSwapPreferredValueType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type = Helper::makeFromEnum($data['type'], ComponentTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            ComponentTypeEnum::class
+        );
     }
 }

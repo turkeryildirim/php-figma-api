@@ -15,6 +15,6 @@ trait StrokesTrait
     public readonly ?array $strokes;
     final protected function __strokes(array $data): void
     {
-        $this->strokes = Helper::makeArrayOfObjects($data['strokes'], PaintType::class);
+        $this->strokes = Helper::makeArrayOfObjects($data['strokes'] ?? null, PaintType::class);
     }
 }

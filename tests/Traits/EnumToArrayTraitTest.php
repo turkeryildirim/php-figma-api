@@ -6,6 +6,8 @@ namespace Turker\FigmaAPI\Tests\Traits;
 
 use Turker\FigmaAPI\Enums\Comment\CommentPinCornerEnum;
 use Turker\FigmaAPI\Tests\AbstractBaseTestCase;
+use Turker\FigmaAPI\Tests\Fixtures\SampleUnitEnum;
+use Turker\FigmaAPI\Util\Helper;
 
 final class EnumToArrayTraitTest extends AbstractBaseTestCase
 {
@@ -50,5 +52,11 @@ final class EnumToArrayTraitTest extends AbstractBaseTestCase
         $test2 = CommentPinCornerEnum::hasName('NONE');
         $this->assertTrue($test1);
         $this->assertFalse($test2);
+    }
+
+    public function testAsArrayWithUnitEnumReturnsNamesAndHelperRejectsUnbackedEnum(): void
+    {
+        $this->assertSame(['FIRST', 'SECOND'], SampleUnitEnum::asArray());
+        $this->assertSame('fallback', Helper::makeFromEnum('FIRST', SampleUnitEnum::class, 'fallback'));
     }
 }

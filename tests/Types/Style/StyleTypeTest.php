@@ -29,7 +29,7 @@ final class StyleTypeTest extends AbstractBaseTestCase
         $class    = new StyleType($arrayVar);
 
         $this->assertEquals('key', $class->key);
-        $this->assertEquals('file_key', $class->filekey);
+        $this->assertEquals('file_key', $class->fileKey);
         $this->assertEquals('node_id', $class->nodeId);
         $this->assertEquals('thumbnail_url', $class->thumbnailUrl);
         $this->assertEquals('name', $class->name);
@@ -56,7 +56,7 @@ final class StyleTypeTest extends AbstractBaseTestCase
 
         $this->assertEquals('key', $class->key);
         $this->assertEquals('created_at', $class->createdAt);
-        $this->assertNull($class->filekey);
+        $this->assertNull($class->fileKey);
         $this->assertNull($class->nodeId);
         $this->assertNull($class->thumbnailUrl);
         $this->assertNull($class->name);

@@ -12,6 +12,6 @@ trait BlendModeTrait
     public readonly ?string $blendMode;
     final protected function __blendMode(array $data): void
     {
-        $this->blendMode = Helper::makeFromEnum($data['blendMode'], BlendModeEnum::class);
+        $this->blendMode = Helper::makeFromEnum(Helper::asNullableString($data['blendMode'] ?? null), BlendModeEnum::class);
     }
 }

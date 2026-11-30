@@ -20,6 +20,9 @@ class SimpleTransitionType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type = Helper::makeFromEnum($data['type'], SimpleTransitionTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            SimpleTransitionTypeEnum::class
+        );
     }
 }

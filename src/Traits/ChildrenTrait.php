@@ -27,6 +27,7 @@ use Turker\FigmaAPI\Types\File\TableNodeType;
 use Turker\FigmaAPI\Types\File\TextNodeType;
 use Turker\FigmaAPI\Types\File\VectorNodeType;
 use Turker\FigmaAPI\Types\File\WashiTapeNodeType;
+use Turker\FigmaAPI\Util\Helper;
 
 trait ChildrenTrait
 {
@@ -36,11 +37,17 @@ trait ChildrenTrait
     public readonly ?array $children;
     final protected function __children(array $data): void
     {
-        $children = null;
-        if (!empty($data['children']) && is_array($data['children'])) {
-            foreach ($data['children'] as $value) {
-                $children[] = $this->match($value);
+        $children    = null;
+        $rawChildren = $data['children'] ?? null;
+        if (is_array($rawChildren) && $rawChildren !== []) {
+            $items = [];
+            foreach ($rawChildren as $value) {
+                $matched = $this->match(Helper::asArray($value));
+                if ($matched !== null) {
+                    $items[] = $matched;
+                }
             }
+            $children = $items !== [] ? $items : null;
         }
         $this->children = $children;
     }
@@ -67,10 +74,11 @@ trait ChildrenTrait
         SliceNodeType|
         SectionNodeType|
         CanvasNodeType|
-        VectorNodeType
+        VectorNodeType|
+        null
     {
-        return match ($data['type']) {
-            'DOCUMENT' =>  new DocumentNodeType($data),
+        return match ($data['type'] ?? null) {
+            'DOCUMENT' => new DocumentNodeType($data),
             'FRAME' => new FrameNodeType($data),
             'SECTION' => new SectionNodeType($data),
             'CANVAS' => new CanvasNodeType($data),
@@ -92,7 +100,8 @@ trait ChildrenTrait
             'STICKY' => new StickyNodeType($data),
             'SHAPE_WITH_TEXT' => new ShapeNodeType($data),
             'CONNECTOR' => new ConnectorNodeType($data),
-            'WASHI_TAPE' => new WashiTapeNodeType($data)
+            'WASHI_TAPE' => new WashiTapeNodeType($data),
+            default => null,
         };
     }
 }

@@ -15,6 +15,6 @@ class MeasurementOffsetInnerType extends AbstractType
     public function __construct(array $data)
     {
         $this->type     = 'INNER';
-        $this->relative = Helper::makeInteger($data['relative']);
+        $this->relative = Helper::makeInteger($data['relative'] ?? null);
     }
 }

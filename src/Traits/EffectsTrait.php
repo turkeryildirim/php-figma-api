@@ -15,6 +15,6 @@ trait EffectsTrait
     public readonly ?array $effects;
     final protected function __effects(array $data): void
     {
-        $this->effects = Helper::makeArrayOfObjects($data['effects'], EffectType::class);
+        $this->effects = Helper::makeArrayOfObjects($data['effects'] ?? null, EffectType::class);
     }
 }

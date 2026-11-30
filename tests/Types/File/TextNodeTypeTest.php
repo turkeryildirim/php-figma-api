@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turker\FigmaAPI\Tests\Types\File;
 
 use Turker\FigmaAPI\Tests\AbstractBaseTestCase;
+use Turker\FigmaAPI\Types\File\HyperlinkType;
 use Turker\FigmaAPI\Types\File\TextNodeType;
 use TypeError;
 
@@ -40,7 +41,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'textTruncation' => 'DISABLED',
                     'textAlignHorizontal' => 'JUSTIFIED',
                     'textAlignVertical' => 'BOTTOM',
-                    'hyperlink' => 'NODE',
+                    'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                     'lineHeightUnit' => 'PIXELS',
                     'semanticWeight' => 'NORMAL',
                     'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -64,7 +65,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'rotation' => 19,
                         'imageRef' => 'imageRef',
                         'gifRef' => 'gifRef',
-                        'filters' => [[
+                        'filters' => [
                             'exposure' => 1,
                             'contrast' => 2,
                             'saturation' => 3,
@@ -72,7 +73,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                             'tint' => 5,
                             'highlights' => 6,
                             'shadows' => 7,
-                        ]],
+                        ],
                     ]],
                 ],
             ],
@@ -99,7 +100,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -123,7 +124,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -131,7 +132,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -161,7 +162,10 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('DISABLED', $class->style->textTruncation);
         $this->assertEquals('JUSTIFIED', $class->style->textAlignHorizontal);
         $this->assertEquals('BOTTOM', $class->style->textAlignVertical);
-        $this->assertEquals('NODE', $class->style->hyperlink);
+        $this->assertInstanceOf(HyperlinkType::class, $class->style->hyperlink);
+        $this->assertEquals('NODE', $class->style->hyperlink->type);
+        $this->assertNull($class->style->hyperlink->url);
+        $this->assertEquals('1:2', $class->style->hyperlink->nodeID);
         $this->assertEquals('PIXELS', $class->style->lineHeightUnit);
         $this->assertEquals('NORMAL', $class->style->semanticWeight);
         $this->assertEquals('type', $class->style->boundVariables[0]->type);
@@ -190,13 +194,13 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->style->fills[0]->rotation);
         $this->assertEquals('imageRef', $class->style->fills[0]->imageRef);
         $this->assertEquals('gifRef', $class->style->fills[0]->gifRef);
-        $this->assertEquals('1', $class->style->fills[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->style->fills[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->style->fills[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->style->fills[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->style->fills[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->style->fills[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->style->fills[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->style->fills[0]->filters->exposure);
+        $this->assertEquals('2', $class->style->fills[0]->filters->contrast);
+        $this->assertEquals('3', $class->style->fills[0]->filters->saturation);
+        $this->assertEquals('4', $class->style->fills[0]->filters->temperature);
+        $this->assertEquals('5', $class->style->fills[0]->filters->tint);
+        $this->assertEquals('6', $class->style->fills[0]->filters->highlights);
+        $this->assertEquals('7', $class->style->fills[0]->filters->shadows);
 
 
         $this->assertTrue($class->styleOverrideTable['key']->italic);
@@ -221,7 +225,10 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('DISABLED', $class->styleOverrideTable['key']->textTruncation);
         $this->assertEquals('JUSTIFIED', $class->styleOverrideTable['key']->textAlignHorizontal);
         $this->assertEquals('BOTTOM', $class->styleOverrideTable['key']->textAlignVertical);
-        $this->assertEquals('NODE', $class->styleOverrideTable['key']->hyperlink);
+        $this->assertInstanceOf(HyperlinkType::class, $class->styleOverrideTable['key']->hyperlink);
+        $this->assertEquals('NODE', $class->styleOverrideTable['key']->hyperlink->type);
+        $this->assertNull($class->styleOverrideTable['key']->hyperlink->url);
+        $this->assertEquals('1:2', $class->styleOverrideTable['key']->hyperlink->nodeID);
         $this->assertEquals('PIXELS', $class->styleOverrideTable['key']->lineHeightUnit);
         $this->assertEquals('NORMAL', $class->styleOverrideTable['key']->semanticWeight);
         $this->assertEquals('type', $class->styleOverrideTable['key']->boundVariables[0]->type);
@@ -250,13 +257,13 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->styleOverrideTable['key']->fills[0]->rotation);
         $this->assertEquals('imageRef', $class->styleOverrideTable['key']->fills[0]->imageRef);
         $this->assertEquals('gifRef', $class->styleOverrideTable['key']->fills[0]->gifRef);
-        $this->assertEquals('1', $class->styleOverrideTable['key']->fills[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->styleOverrideTable['key']->fills[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->styleOverrideTable['key']->fills[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->styleOverrideTable['key']->fills[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->styleOverrideTable['key']->fills[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->styleOverrideTable['key']->fills[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->styleOverrideTable['key']->fills[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->styleOverrideTable['key']->fills[0]->filters->exposure);
+        $this->assertEquals('2', $class->styleOverrideTable['key']->fills[0]->filters->contrast);
+        $this->assertEquals('3', $class->styleOverrideTable['key']->fills[0]->filters->saturation);
+        $this->assertEquals('4', $class->styleOverrideTable['key']->fills[0]->filters->temperature);
+        $this->assertEquals('5', $class->styleOverrideTable['key']->fills[0]->filters->tint);
+        $this->assertEquals('6', $class->styleOverrideTable['key']->fills[0]->filters->highlights);
+        $this->assertEquals('7', $class->styleOverrideTable['key']->fills[0]->filters->shadows);
     }
     public function testWithMinData(): void
     {
@@ -285,7 +292,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -309,7 +316,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -317,7 +324,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -349,7 +356,10 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('DISABLED', $class->style->textTruncation);
         $this->assertEquals('JUSTIFIED', $class->style->textAlignHorizontal);
         $this->assertEquals('BOTTOM', $class->style->textAlignVertical);
-        $this->assertEquals('NODE', $class->style->hyperlink);
+        $this->assertInstanceOf(HyperlinkType::class, $class->style->hyperlink);
+        $this->assertEquals('NODE', $class->style->hyperlink->type);
+        $this->assertNull($class->style->hyperlink->url);
+        $this->assertEquals('1:2', $class->style->hyperlink->nodeID);
         $this->assertEquals('PIXELS', $class->style->lineHeightUnit);
         $this->assertEquals('NORMAL', $class->style->semanticWeight);
         $this->assertEquals('type', $class->style->boundVariables[0]->type);
@@ -378,13 +388,13 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
         $this->assertEquals('19', $class->style->fills[0]->rotation);
         $this->assertEquals('imageRef', $class->style->fills[0]->imageRef);
         $this->assertEquals('gifRef', $class->style->fills[0]->gifRef);
-        $this->assertEquals('1', $class->style->fills[0]->filters[0]->exposure);
-        $this->assertEquals('2', $class->style->fills[0]->filters[0]->contrast);
-        $this->assertEquals('3', $class->style->fills[0]->filters[0]->saturation);
-        $this->assertEquals('4', $class->style->fills[0]->filters[0]->temperature);
-        $this->assertEquals('5', $class->style->fills[0]->filters[0]->tint);
-        $this->assertEquals('6', $class->style->fills[0]->filters[0]->highlights);
-        $this->assertEquals('7', $class->style->fills[0]->filters[0]->shadows);
+        $this->assertEquals('1', $class->style->fills[0]->filters->exposure);
+        $this->assertEquals('2', $class->style->fills[0]->filters->contrast);
+        $this->assertEquals('3', $class->style->fills[0]->filters->saturation);
+        $this->assertEquals('4', $class->style->fills[0]->filters->temperature);
+        $this->assertEquals('5', $class->style->fills[0]->filters->tint);
+        $this->assertEquals('6', $class->style->fills[0]->filters->highlights);
+        $this->assertEquals('7', $class->style->fills[0]->filters->shadows);
     }
     public function testInvalidStyle(): void
     {
@@ -424,7 +434,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -448,7 +458,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -456,7 +466,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -490,7 +500,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -514,7 +524,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -522,7 +532,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -556,7 +566,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -580,7 +590,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -588,7 +598,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);
@@ -621,7 +631,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                 'textTruncation' => 'DISABLED',
                 'textAlignHorizontal' => 'JUSTIFIED',
                 'textAlignVertical' => 'BOTTOM',
-                'hyperlink' => 'NODE',
+                'hyperlink' => ['type' => 'NODE', 'url' => null, 'nodeID' => '1:2'],
                 'lineHeightUnit' => 'PIXELS',
                 'semanticWeight' => 'NORMAL',
                 'opentypeFlags' => ['k1' => 'v1', 'k2' => 'v2'],
@@ -645,7 +655,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                     'rotation' => 19,
                     'imageRef' => 'imageRef',
                     'gifRef' => 'gifRef',
-                    'filters' => [[
+                    'filters' => [
                         'exposure' => 1,
                         'contrast' => 2,
                         'saturation' => 3,
@@ -653,7 +663,7 @@ final class TextNodeTypeTest extends AbstractBaseTestCase
                         'tint' => 5,
                         'highlights' => 6,
                         'shadows' => 7,
-                    ]],
+                    ],
                 ]],
             ],
         ]);

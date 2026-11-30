@@ -17,6 +17,10 @@ class ComponentNodeType extends FrameNodeType
     {
         parent::__construct($data);
 
-        $this->componentPropertyDefinitions = Helper::makeArrayOfObjects($data['componentPropertyDefinitions'], ComponentPropertyDefinitionType::class);
+        $this->componentPropertyDefinitions = Helper::makeArrayOfObjects(
+            $data['componentPropertyDefinitions'] ?? null,
+            ComponentPropertyDefinitionType::class,
+            true
+        );
     }
 }

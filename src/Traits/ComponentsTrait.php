@@ -15,6 +15,6 @@ trait ComponentsTrait
     public readonly ?array $components;
     final protected function __components(array $data): void
     {
-        $this->components = Helper::makeArrayOfObjects($data['components'], ComponentType::class, true);
+        $this->components = Helper::makeArrayOfObjects($data['components'] ?? null, ComponentType::class, true);
     }
 }

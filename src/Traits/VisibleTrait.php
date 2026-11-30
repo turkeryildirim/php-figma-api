@@ -11,6 +11,6 @@ trait VisibleTrait
     public readonly ?bool $visible;
     final protected function __visible(array $data): void
     {
-        $this->visible = Helper::makeBoolean($data['visible'], true);
+        $this->visible = Helper::makeBoolean($data['visible'] ?? null, true);
     }
 }

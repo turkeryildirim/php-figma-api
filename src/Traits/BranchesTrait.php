@@ -15,6 +15,6 @@ trait BranchesTrait
     public readonly ?array $branches;
     final protected function __branches(array $data): void
     {
-        $this->branches = Helper::makeArrayOfObjects($data['branches'], ProjectFileType::class);
+        $this->branches = Helper::makeArrayOfObjects($data['branches'] ?? null, ProjectFileType::class);
     }
 }

@@ -98,38 +98,43 @@ final class FilesTest extends AbstractBaseTestCase
 
         $this->assertInstanceOf(FilesEndpoint::class, $response);
         $this->assertInstanceOf(FileNodesResponse::class, $data);
+        $this->assertEquals('name', $data->name);
+        $this->assertEquals('thumbnail_url', $data->thumbnailUrl);
+        $this->assertEquals('last_modified', $data->lastModified);
+        $this->assertEquals('role', $data->role);
+        $this->assertEquals('version', $data->version);
         $this->assertIsArray($data->nodes);
-        $this->assertInstanceOf(FileNodeType::class, $data->nodes[0]);
-        $this->assertInstanceOf(DocumentNodeType::class, $data->nodes[0]->document);
+        $this->assertInstanceOf(FileNodeType::class, $data->nodes['1105:2']);
+        $this->assertInstanceOf(DocumentNodeType::class, $data->nodes['1105:2']->document);
 
-        $this->assertInstanceOf(ComponentType::class, $data->nodes[0]->components['1105:2']);
-        $this->assertIsArray($data->nodes[0]->componentSets);
-        $this->assertInstanceOf(ComponentSetType::class, $data->nodes[0]->componentSets['1105:2']);
+        $this->assertInstanceOf(ComponentType::class, $data->nodes['1105:2']->components['1105:2']);
+        $this->assertIsArray($data->nodes['1105:2']->componentSets);
+        $this->assertInstanceOf(ComponentSetType::class, $data->nodes['1105:2']->componentSets['1105:2']);
 
-        $this->assertEquals('id', $data->nodes[0]->document->id);
-        $this->assertEquals('name', $data->nodes[0]->document->name);
-        $this->assertEquals('type', $data->nodes[0]->document->type);
-        $this->assertEquals('scrollBehavior', $data->nodes[0]->document->scrollBehavior);
-        $this->assertNull($data->nodes[0]->document->children);
+        $this->assertEquals('id', $data->nodes['1105:2']->document->id);
+        $this->assertEquals('name', $data->nodes['1105:2']->document->name);
+        $this->assertEquals('type', $data->nodes['1105:2']->document->type);
+        $this->assertEquals('scrollBehavior', $data->nodes['1105:2']->document->scrollBehavior);
+        $this->assertNull($data->nodes['1105:2']->document->children);
 
-        $this->assertEquals('componentSetId', $data->nodes[0]->components['1105:2']->componentSetId);
-        $this->assertEquals('key', $data->nodes[0]->components['1105:2']->key);
-        $this->assertEquals('name', $data->nodes[0]->components['1105:2']->name);
-        $this->assertEquals('description', $data->nodes[0]->components['1105:2']->description);
-        $this->assertEquals('url', $data->nodes[0]->components['1105:2']->documentationLinks[0]);
-        $this->assertFalse($data->nodes[0]->components['1105:2']->remote);
+        $this->assertEquals('componentSetId', $data->nodes['1105:2']->components['1105:2']->componentSetId);
+        $this->assertEquals('key', $data->nodes['1105:2']->components['1105:2']->key);
+        $this->assertEquals('name', $data->nodes['1105:2']->components['1105:2']->name);
+        $this->assertEquals('description', $data->nodes['1105:2']->components['1105:2']->description);
+        $this->assertEquals('url', $data->nodes['1105:2']->components['1105:2']->documentationLinks[0]);
+        $this->assertFalse($data->nodes['1105:2']->components['1105:2']->remote);
 
-        $this->assertEquals('key', $data->nodes[0]->componentSets['1105:2']->key);
-        $this->assertEquals('name', $data->nodes[0]->componentSets['1105:2']->name);
-        $this->assertEquals('description', $data->nodes[0]->componentSets['1105:2']->description);
-        $this->assertEquals('url', $data->nodes[0]->componentSets['1105:2']->documentationLinks[0]);
-        $this->assertFalse($data->nodes[0]->componentSets['1105:2']->remote);
+        $this->assertEquals('key', $data->nodes['1105:2']->componentSets['1105:2']->key);
+        $this->assertEquals('name', $data->nodes['1105:2']->componentSets['1105:2']->name);
+        $this->assertEquals('description', $data->nodes['1105:2']->componentSets['1105:2']->description);
+        $this->assertEquals('url', $data->nodes['1105:2']->componentSets['1105:2']->documentationLinks[0]);
+        $this->assertFalse($data->nodes['1105:2']->componentSets['1105:2']->remote);
 
-        $this->assertEquals('key', $data->nodes[0]->styles[0]->key);
-        $this->assertEquals('name', $data->nodes[0]->styles[0]->name);
-        $this->assertEquals('description', $data->nodes[0]->styles[0]->description);
-        $this->assertFalse($data->nodes[0]->styles[0]->remote);
-        $this->assertEquals('GRID', $data->nodes[0]->styles[0]->styleType);
+        $this->assertEquals('key', $data->nodes['1105:2']->styles['1105:2']->key);
+        $this->assertEquals('name', $data->nodes['1105:2']->styles['1105:2']->name);
+        $this->assertEquals('description', $data->nodes['1105:2']->styles['1105:2']->description);
+        $this->assertFalse($data->nodes['1105:2']->styles['1105:2']->remote);
+        $this->assertEquals('GRID', $data->nodes['1105:2']->styles['1105:2']->styleType);
     }
     public function testFetchImages(): void
     {
@@ -145,6 +150,24 @@ final class FilesTest extends AbstractBaseTestCase
 
         $this->assertEquals('image_url1', $data->images[0]['node_id1']);
     }
+
+    public function testFetchFileAndNodesWithIntDepthAndArrayIds(): void
+    {
+        $this->successResponse(ResponseMockData::FILE);
+        $endpoint = new FilesEndpoint($this->httpClient);
+        $endpoint->fetchFile('fileKey', null, 2);
+
+        $this->assertSame('depth=2&branch_data=0', $this->mock->getLastRequest()?->getUri()->getQuery());
+
+        $this->successResponse(ResponseMockData::FILE_NODES);
+        $endpoint->fetchFileNodes('fileKey', ['1:2', '3:4'], 1);
+
+        $this->assertSame(
+            'ids=' . urlencode('1:2,3:4') . '&depth=1',
+            $this->mock->getLastRequest()?->getUri()->getQuery()
+        );
+    }
+
     public function testFetchImageFills(): void
     {
         $this->successResponse(ResponseMockData::FILE_IMAGE_FILLS);

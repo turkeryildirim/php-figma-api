@@ -18,6 +18,9 @@ class DevStatusType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->type = Helper::makeFromEnum($data['type'], DevStatusTypeEnum::class);
+        $this->type = Helper::makeFromEnum(
+            Helper::asNullableString($data['type'] ?? null),
+            DevStatusTypeEnum::class
+        );
     }
 }

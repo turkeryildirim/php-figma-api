@@ -15,6 +15,6 @@ class MeasurementOffsetOuterType extends AbstractType
     public function __construct(array $data)
     {
         $this->type  = 'OUTER';
-        $this->fixed = Helper::makeInteger($data['fixed']);
+        $this->fixed = Helper::makeInteger($data['fixed'] ?? null);
     }
 }

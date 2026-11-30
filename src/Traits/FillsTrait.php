@@ -15,6 +15,6 @@ trait FillsTrait
     public readonly ?array $fills;
     final protected function __fills(array $data): void
     {
-        $this->fills = Helper::makeArrayOfObjects($data['fills'], PaintType::class);
+        $this->fills = Helper::makeArrayOfObjects($data['fills'] ?? null, PaintType::class);
     }
 }

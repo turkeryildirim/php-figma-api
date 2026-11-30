@@ -36,6 +36,23 @@ final class CommentsTest extends AbstractBaseTestCase
         $this->assertInstanceOf(CommentsEndpoint::class, $response);
         $this->assertInstanceOf(PostCommentsResponse::class, $data);
         $this->runSharedTests($data->comment);
+        $this->assertSame('/v1/files/file_key/comments', $this->mock->getLastRequest()?->getUri()->getPath());
+        $this->assertSame('{"message":"message"}', (string) $this->mock->getLastRequest()?->getBody());
+    }
+
+    public function testFetchCommentsWithAsMdAndStoreCommentWithReplyAndClientMeta(): void
+    {
+        $this->successResponse(ResponseMockData::GET_COMMENTS);
+        $endpoint = new CommentsEndpoint($this->httpClient);
+        $endpoint->fetchComments('fileKey', true);
+        $this->assertSame('as_md=true', $this->mock->getLastRequest()?->getUri()->getQuery());
+
+        $this->successResponse(ResponseMockData::POST_COMMENT);
+        $endpoint->storeComment('file_key', 'reply', 'parent-1', ['x' => 10, 'y' => 20]);
+        $this->assertSame(
+            '{"message":"reply","comment_id":"parent-1","client_meta":{"x":10,"y":20}}',
+            (string) $this->mock->getLastRequest()?->getBody()
+        );
     }
 
     public function testRemoveComment(): void
@@ -52,7 +69,7 @@ final class CommentsTest extends AbstractBaseTestCase
     private function runSharedTests(CommentType $data): void
     {
         $this->assertEquals('id', $data->id);
-        $this->assertEquals('file_key', $data->filekey);
+        $this->assertEquals('file_key', $data->fileKey);
         $this->assertEquals('created_at', $data->createdAt);
         $this->assertEquals('resolved_at', $data->resolvedAt);
         $this->assertEquals('message', $data->message);

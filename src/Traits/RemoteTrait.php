@@ -11,6 +11,6 @@ trait RemoteTrait
     public readonly ?bool $remote;
     final protected function __remote(array $data): void
     {
-        $this->remote = Helper::makeBoolean($data['remote'], false);
+        $this->remote = Helper::makeBoolean($data['remote'] ?? null, false);
     }
 }

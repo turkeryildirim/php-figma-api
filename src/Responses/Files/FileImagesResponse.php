@@ -12,7 +12,7 @@ final class FileImagesResponse extends BaseResponse
     public function __construct(?array $data)
     {
         $images = null;
-        if (!empty($data)) {
+        if ($data !== null && $data !== []) {
             $images = [];
             foreach ($data as $node => $image) {
                 $images[$node] = $image;

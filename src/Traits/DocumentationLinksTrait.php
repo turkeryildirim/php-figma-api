@@ -8,14 +8,19 @@ use Turker\FigmaAPI\Util\Helper;
 
 trait DocumentationLinksTrait
 {
+    /**
+     * @var string[]|null
+     */
     public readonly ?array $documentationLinks;
     final protected function __documentationLinks(array $data): void
     {
         $documentationLinks = null;
-        if (!empty($data['documentationLinks']) && is_array($data['documentationLinks'])) {
+        $rawLinks           = $data['documentationLinks'] ?? null;
+        if (is_array($rawLinks) && $rawLinks !== []) {
             $documentationLinks = [];
-            foreach ($data['documentationLinks'] as $link) {
-                $documentationLinks[] = $link['url'];
+            foreach ($rawLinks as $link) {
+                $linkArray            = Helper::asArray($link);
+                $documentationLinks[] = Helper::asString($linkArray['url'] ?? null);
             }
         }
         $this->documentationLinks = $documentationLinks;

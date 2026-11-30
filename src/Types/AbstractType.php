@@ -17,12 +17,12 @@ abstract class AbstractType
         $parentClass  = $rc->getParentClass();
         $parentTraits = (false !== $parentClass) ? $parentClass->getTraits() : [];
         $allTraits    = array_merge($traits, $parentTraits);
-        if (empty($allTraits)) {
+        if ($allTraits === []) {
             return;
         }
         foreach ($allTraits as $trait) {
             $methods = $trait->getMethods();
-            if (empty($methods)) {
+            if ($methods === []) {
                 continue;
             }
 
@@ -31,7 +31,7 @@ abstract class AbstractType
                 if (!is_callable([$this, $methodName])) {
                     continue;
                 }
-                $this->$methodName($data);
+                $rc->getMethod($methodName)->invoke($this, $data);
             }
         }
     }

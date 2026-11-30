@@ -35,7 +35,7 @@ final class CommentTypeTest extends AbstractBaseTestCase
         $class    = new CommentType($arrayVar);
 
         $this->assertEquals('id', $class->id);
-        $this->assertEquals('file_key', $class->filekey);
+        $this->assertEquals('file_key', $class->fileKey);
         $this->assertEquals('uuid', $class->uuid);
         $this->assertEquals('created_at', $class->createdAt);
         $this->assertEquals('message', $class->message);
@@ -87,7 +87,7 @@ final class CommentTypeTest extends AbstractBaseTestCase
         $this->assertNull($class->user->handle);
         $this->assertNull($class->user->imgUrl);
 
-        $this->assertNull($class->filekey);
+        $this->assertNull($class->fileKey);
         $this->assertNull($class->uuid);
         $this->assertNull($class->message);
         $this->assertNull($class->parentId);

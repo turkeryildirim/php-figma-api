@@ -19,6 +19,6 @@ class ColorStopType extends AbstractType
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->position = Helper::makeInteger($data['position']);
+        $this->position = Helper::makeInteger($data['position'] ?? null);
     }
 }

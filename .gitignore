@@ -11,4 +11,6 @@ test.php
 /.settings
 /.idea
 /vendor
+/.phpunit.cache
+/build/
 

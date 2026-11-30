@@ -19,12 +19,11 @@ final class GetReactionsResponse extends BaseResponse
 
     public function __construct(array $data)
     {
-        $this->reactions = Helper::makeArrayOfObjects($data['reactions'], ReactionType::class);
+        $this->reactions = Helper::makeArrayOfObjects($data['reactions'] ?? null, ReactionType::class);
 
-        $pagination = null;
-        if (!empty($data['pagination'])) {
-            $pagination = new PaginationType($data['pagination']);
-        }
-        $this->pagination = $pagination;
+        $paginationData   = $data['pagination'] ?? null;
+        $this->pagination = is_array($paginationData) && $paginationData !== []
+            ? new PaginationType($paginationData)
+            : null;
     }
 }

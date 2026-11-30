@@ -29,11 +29,10 @@ class SectionNodeType extends AbstractType
     use AbsoluteBoundingBoxTrait;
 
     public readonly ?bool $sectionContentsHidden;
-    public readonly ?array $children;
 
     public function __construct(array $data)
     {
         $this->runTraitMethods($data);
-        $this->sectionContentsHidden = Helper::makeBoolean($data['sectionContentsHidden'], false);
+        $this->sectionContentsHidden = Helper::makeBoolean($data['sectionContentsHidden'] ?? null, false);
     }
 }
