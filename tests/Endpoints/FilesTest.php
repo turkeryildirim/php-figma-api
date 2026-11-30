@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Turker\FigmaAPI\Tests\Endpoints;
 
 use Turker\FigmaAPI\Endpoints\FilesEndpoint;
+use Turker\FigmaAPI\Responses\Files\DuplicateFileResponse;
 use Turker\FigmaAPI\Responses\Files\FileImagesResponse;
 use Turker\FigmaAPI\Responses\Files\FileMetaResponse;
 use Turker\FigmaAPI\Responses\Files\FileNodesResponse;
@@ -157,7 +158,7 @@ final class FilesTest extends AbstractBaseTestCase
         $endpoint = new FilesEndpoint($this->httpClient);
         $endpoint->fetchFile('fileKey', null, 2);
 
-        $this->assertSame('depth=2&branch_data=0', $this->mock->getLastRequest()?->getUri()->getQuery());
+        $this->assertSame('depth=2&branch_data=false', $this->mock->getLastRequest()?->getUri()->getQuery());
 
         $this->successResponse(ResponseMockData::FILE_NODES);
         $endpoint->fetchFileNodes('fileKey', ['1:2', '3:4'], 1);
@@ -166,6 +167,33 @@ final class FilesTest extends AbstractBaseTestCase
             'ids=' . urlencode('1:2,3:4') . '&depth=1',
             $this->mock->getLastRequest()?->getUri()->getQuery()
         );
+    }
+
+    public function testFetchImagesSendsSvgRenderParamsAndDuplicateFilePostsFolderId(): void
+    {
+        $this->successResponse(ResponseMockData::FILE_IMAGES);
+        $endpoint = new FilesEndpoint($this->httpClient);
+        $endpoint->fetchImages('fileKey', ['1:2', '3:4'], 2.5, 'svg', 'v1', true, false, true, true, false, false);
+
+        $this->assertSame(
+            'ids=' . urlencode('1:2,3:4')
+            . '&scale=2.5&format=svg&svg_outline_text=false&svg_include_id=true'
+            . '&svg_include_node_id=true&svg_simplify_stroke=false&contents_only=false'
+            . '&use_absolute_bounds=true&version=v1',
+            $this->mock->getLastRequest()?->getUri()->getQuery()
+        );
+
+        $this->successResponse('{"file_key":"new-key","name":"Copy","folder_id":"folder-1","editor_type":"figma","created_at":"2026-01-01T00:00:00Z"}');
+        $duplicated = $endpoint->duplicateFile('fileKey', 'folder-1');
+
+        $this->assertInstanceOf(DuplicateFileResponse::class, $duplicated);
+        $this->assertSame('/v1/files/fileKey/duplicate', $this->mock->getLastRequest()?->getUri()->getPath());
+        $this->assertSame('{"folder_id":"folder-1"}', (string) $this->mock->getLastRequest()?->getBody());
+        $this->assertSame('new-key', $duplicated->fileKey);
+        $this->assertSame('Copy', $duplicated->name);
+        $this->assertSame('folder-1', $duplicated->folderId);
+        $this->assertSame('figma', $duplicated->editorType);
+        $this->assertSame('2026-01-01T00:00:00Z', $duplicated->createdAt);
     }
 
     public function testFetchImageFills(): void

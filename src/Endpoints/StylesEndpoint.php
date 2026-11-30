@@ -22,8 +22,8 @@ final class StylesEndpoint extends BaseEndpoint
      */
     public function fetchTeamStyles(
         string $teamId,
-        ?string $before = null,
-        ?string $after = null,
+        int|float|string|null $before = null,
+        int|float|string|null $after = null,
         int $pageSize = 30
     ): TeamStylesResponse {
         $params = $this->filterParams([

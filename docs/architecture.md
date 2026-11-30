@@ -28,9 +28,9 @@ flowchart TD
 | `src/` | `Turker\FigmaAPI\` | Client entry point `FigmaClient` (`src/FigmaClient.php`) |
 | `src/Endpoints/` | `Turker\FigmaAPI\Endpoints\` | `BaseEndpoint` and Figma resource endpoint wrappers |
 | `src/Responses/` | `Turker\FigmaAPI\Responses\` | `BaseResponse` and domain-grouped `final` response DTOs |
-| `src/Types/` | `Turker\FigmaAPI\Types\` | `AbstractType` and domain DTOs (`Comment`, `Common`, `Component`, `ComponentSet`, `File`, `Project`, `Style`, `User`, `VersionHistory`) |
+| `src/Types/` | `Turker\FigmaAPI\Types\` | `AbstractType` and domain DTOs (`ActivityLog`, `AiUsage`, `Comment`, `Common`, `Component`, `ComponentSet`, `DeveloperLog`, `DevResource`, `File`, `Folder`, `Payment`, `Project`, `Style`, `Team`, `User`, `Variable`, `VersionHistory`, `Webhook`) |
 | `src/Traits/` | `Turker\FigmaAPI\Traits\` | Shared `public readonly` property/hydrator traits and `EnumArrayTrait` |
-| `src/Enums/` | `Turker\FigmaAPI\Enums\` | String-backed enums grouped by domain (`Comment`, `File`, `Style`) |
+| `src/Enums/` | `Turker\FigmaAPI\Enums\` | String-backed enums grouped by domain (`Comment`, `File`, `Style`, `Webhook`) |
 | `src/Util/` | `Turker\FigmaAPI\Util\` | `HttpClient`, `Helper`, `ArrayCache`, `Logger` |
 | `src/Exception/` | `Turker\FigmaAPI\Exception\` | `FigmaAPIException` |
 
@@ -43,6 +43,7 @@ flowchart TD
 2. **HTTP Transport & Caching (`Util\HttpClient`)**:
    - Base URI defaults to `https://api.figma.com/v1/` with `Content-Type: application/json`, `User-Agent: PHP Library for Figma Rest API`, `http_errors: false`, and `verify: true` (configurable via `setVerifySsl()` / `getVerifySsl()`).
    - Reuses a single `GuzzleHttp\Client` instance created via `getHttpClient()` and resets it when configuration setters or `__injectTestHandler()` run.
+   - `buildUrl()` strips the trailing `/v\d+` base segment when an endpoint path explicitly starts with `v\d+/` (so `/v2/...` routes such as Webhooks and Folders resolve to `https://api.figma.com/v2/...` alongside default `/v1/...` routes).
    - **`GET`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)` (`rtrim($base, '/') . '/' . ltrim($endpoint, '/')`, plus `Helper::toHttpQuery($queryParams)` when non-empty) and cache key `md5($url)`. On cache hit (`is_array($cache)`), returns cached array without issuing an HTTP request. On cache miss, executes the request, stores the decoded payload for `300` seconds, and tracks the key in `$endpointCacheKeys[ltrim($endpoint, '/')]`.
    - **`POST` / `PUT`**: Logs the request, calls `$this->removeFromCache($endpoint)` to purge all tracked cache keys for that endpoint, requires a non-empty `$body`, JSON-encodes `$body`, and sends the request.
    - **`DELETE`**: Computes `$url = $this->buildUrl($endpoint, $queryParams)`, invalidates tracked cache keys via `$this->removeFromCache($endpoint)`, and sends the request.

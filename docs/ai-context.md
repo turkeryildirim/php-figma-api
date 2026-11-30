@@ -65,7 +65,8 @@ All edits in `src/` and `tests/` must conform to:
 
 ### 5.2 Endpoints (`src/Endpoints/`)
 - Concrete endpoints are `final class <Name>Endpoint extends BaseEndpoint`.
-- `BaseEndpoint` injects `protected HttpClient $client` and provides `protected function filterParams(array $params): array` to omit `null` query parameters.
+- `BaseEndpoint` injects `protected HttpClient $client`, provides `filterParams(array $params, bool $stringifyBooleans = true): array` (omits `null` entries and converts booleans to `'true'`/`'false'` query strings by default), and `joinList(string|array|null $values): ?string` (comma-joins string lists).
+- Methods targeting Figma `/v2/` paths prefix the endpoint with `'v2/'` (e.g. `'v2/webhooks'`, `'v2/teams/{id}/folders'`); `HttpClient::buildUrl()` automatically strips the `/v1` suffix from `$baseUrl` when building versioned URLs.
 - Methods call `$this->client->get|post|put|delete(...)` and return `<Name>Response::build($data)`.
 - `FilesEndpoint::fetchImages()` passes `$data['images']` and `FilesEndpoint::fetchImageFills()` passes `$data['meta']['images']` directly to `FileImagesResponse::build(...)`.
 
@@ -119,10 +120,10 @@ Keep these verified behaviors in mind when working with the current code:
 
 1. **Polymorphic unknown type handling (`ChildrenTrait::match()`, `InteractionType::match()`)**:
    - Unknown `type` values return `null` from `match()` and are skipped when building `$children` or `$actions` arrays.
-2. **HttpClient SSL, URLs, Caching & Exceptions (`src/Util/HttpClient.php`)**:
+- **`HttpClient` TLS, URLs, Caching & Exceptions (`src/Util/HttpClient.php`)**:
    - TLS certificate verification (`'verify' => true`) is enabled by default and configurable via `setVerifySsl(bool)`.
    - `GuzzleHttp\Client` instance is reused across requests and invalidated whenever base URL, API key, headers, SSL setting, or test handler changes.
-   - `buildUrl()` joins base URL and endpoint path with clean single-slash normalization.
+   - `buildUrl()` joins base URL and endpoint path with clean single-slash normalization and resolves explicit `v\d+/` paths relative to the API root host when `$baseUrl` ends with `/v\d+`.
    - `get()` records cache keys per normalized endpoint in `$endpointCacheKeys`, and `post()`, `put()`, and `delete()` invalidate all tracked keys for that endpoint via `removeFromCache()`.
    - HTTP error responses (`>= 299`) inspect `$decoded['err'] ?? $decoded['message'] ?? $decoded['error'] ?? null` and preserve the HTTP status code on `FigmaAPIException`; the outer `catch` also forwards `(int) $exception->getCode()` and previous `Exception`.
 3. **Associative Map Key Preservation**:

@@ -51,7 +51,7 @@ abstract class AbstractBaseTestCase extends TestCase
             new Response(
                 $status,
                 ['Content-Type' => 'application/json'],
-                ['err' => 'Error', 'status' => $status]
+                json_encode(['err' => 'Error', 'status' => $status]) ?: ''
             )
         );
     }

@@ -194,4 +194,12 @@ final class HttpClientTest extends AbstractBaseTestCase
         $this->assertNull($getResult['empty']);
         $this->assertTrue($postResult['created']);
     }
+
+    public function testVersionedEndpointPathsResolveAtApiRoot(): void
+    {
+        $this->successResponse('{"webhooks":[]}');
+        $this->httpClient->get('v2/webhooks');
+        $this->assertSame('/v2/webhooks', $this->mock->getLastRequest()?->getUri()->getPath());
+        $this->assertSame('https://api.figma.com/v2/webhooks', (string) $this->mock->getLastRequest()?->getUri());
+    }
 }
